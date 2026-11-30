@@ -1,0 +1,10 @@
+# Code that runs on users' machines or decides where they get the plugin from
+# (ledger 326). GitHub asks the owner for a review only when someone else opens
+# the pull request; required reviews depend on the branch protection of main.
+/plugins/kaizen/hooks/ @uellue
+/plugins/kaizen/scripts/ @uellue
+/plugins/kaizen/.claude-plugin/ @uellue
+/.claude-plugin/ @uellue
+/.githooks/ @uellue
+/.github/ @uellue
+/check.sh @uellue
