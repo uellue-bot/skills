@@ -31,7 +31,8 @@ Every command below writes them as `${FORK:?}`: if one is unset, the command sto
 ## Step 0: in the browser, logged in as the bot
 
 - Fork → Settings → General → Features: turn on Issues.
-- Fork → Settings → Moderation options → Interaction limits: "Limit to repository collaborators", 6 months. It lapses after that; renew it.
+- Fork → Settings → Collaborators: add the principal with write access, before the limit below, which otherwise shuts the principal out too. Run of 2026-11-26: this step was missing, and GitHub listed the principal's comments on this fork with author association `NONE`.
+- Fork → Settings → Moderation options → Interaction limits: "Limit to repository collaborators", 6 months. It lapses after that; renew it. It stops everyone without write access from commenting and from opening issues and pull requests (GitHub's page "Limiting interactions in your repository", read 2026-11-26). The bot's token cannot read this setting (HTTP 403), so look at it in the browser. Set by the principal on the bot's three public forks on 2026-11-26.
 - Fork → Sync fork, so that its `main` matches `uellue/skills`.
 - Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token:
   - resource owner: the bot; expiration: none;

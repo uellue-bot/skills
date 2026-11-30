@@ -70,7 +70,7 @@ The gaps of the table, each with what was agreed for now (the agent's leans, acc
 |---|---|
 | One list that joins live sessions and workstreams and shows what waits for the principal, in an order (N2, N17) | similar: a session is named after its workstream's issue, and the join is made by eye |
 | The usage limits of a Team seat readable by a check, and a ceiling across sessions (N8) | "We keep an eye on usage, see how it goes"; "no second seat for now" |
-| New comments and events picked up reliably under the bot's identity (N15; requirements 1.1) | a timer with a cheap check outside the model, as Quarterdeck's watches do |
+| New comments and events picked up reliably under the bot's identity (N15; requirements 1.1) | a timer with a cheap check outside the model, as Quarterdeck's watches do; for events on a pull request `gh event listen` (gh 2.105.0, a preview GitHub switched on for the bot account 2026-11-25; an event arriving is not tried yet) |
 | Approvals for acts outside GitHub, and one list of standing approvals (N40, N42) | waits for the security analysis |
 | The overview of what exists (N38), and from a workstream to its host and path (N22) | similar: one hand-kept page |
 | A debrief and measures across projects (N32) | similar: counts from GitHub |
@@ -88,11 +88,11 @@ Observations for the next step (N29), not decisions:
 
 ## For the Team plan's Owner
 
-The features the table would use, each with a switch or a condition on a Team plan (requirements 2.9, deferred until the design names them): Remote Control (off until an Owner switches it on); unattended runs on a timer under the Team login; Artifacts (on by default; sharing outside the organisation off); Claude Approvals (public beta, billed as usage credits). Not needed as things stand: channels, cloud scheduled tasks, a second seat.
+The features the table would use, each with a switch or a condition on a Team plan (requirements 2.9, deferred until the design names them): Remote Control (off until an Owner switches it on; found switched on 2026-11-25); unattended runs on a timer under the Team login; Artifacts (on by default; sharing outside the organisation off); Claude Approvals (public beta, billed as usage credits). Not needed as things stand: channels, cloud scheduled tasks, a second seat.
 
 ## To try before relying on it
 
-- Remote Control from inside a devvm VM; whether its list shows every machine's sessions, and which ones wait.
+- Remote Control from inside a devvm VM: tried 2026-11-25, it works with a full login in the VM and not with the long-lived token (`design/architecture-workstreams.md`, section 6). Still to try: whether its list shows every machine's sessions, and which ones wait.
 - Whether hooks and deny rules apply in background sessions and in sessions that bypass permission prompts (N31).
 - Whether a comment on a published page is tied to a spot (N26); whether text copies cleanly from claude.ai/code (N21).
 - Every row marked **r**.

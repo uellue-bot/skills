@@ -216,6 +216,14 @@ _Avoid_: production, prod, hardware (too narrow)
 What work runs against instead of the real thing: a simulator, a copy of the data, a preview or staging service, a dry run.
 _Avoid_: mock, fake, sandbox
 
+**Barrier**:
+A limit enforced where no session it restricts can change it: on GitHub, in the account's settings in the browser, on the host of a VM. Example: GitHub refuses the bot's push to the principal's repository.
+_Avoid_: guardrail (used for both this and a safeguard)
+
+**Safeguard**:
+A check within the agent's reach that catches slips but would not stop an agent set on getting past it: a hook in the VM, a rule in the instructions, a review by another agent. Safeguards differ in strength: a setting the agent would have to change on purpose holds better than an instruction it can simply overlook.
+_Avoid_: guardrail, barrier (for a check the agent could get past)
+
 ### The plugin on itself
 
 **Kaizen on kaizen**:
@@ -253,7 +261,7 @@ _Avoid_: upgrade, migration (for the skill's work)
 _Avoid_: pull, refresh
 
 **Inbox**:
-The ledger's notes section in its role of holding ideas dropped during work until a sync or a debrief routes each to its place, leaving only the link.
+A place that holds ideas dropped during work until each is routed to its place, leaving only the link. In a project it is the ledger's notes section, routed by a sync or a debrief; for a manager's whole Werkstatt it is the portfolio's inbox, one issue per idea, routed by a triage that the manager confirms (`design/architecture-workstreams.md`).
 _Avoid_: slush pile, scratchpad
 
 **Changes for projects**:

@@ -267,6 +267,13 @@ Relevance: Approvals decides who may approve a pull request. It does not gate or
 
 ## 12. Permission modes and sandboxing for unattended runs
 
+How the sandbox works, in short (written 2026-11-30 from parts (d) and (g) below and the probes there; what is the agent's reading of the mechanism is marked as such):
+- Bubblewrap (`bwrap`) starts one command in its own view of the system, without root, through Linux namespaces: a mount namespace (the command sees only what is bound in, read-only or writable; whatever is not bound in does not exist for it), a network namespace (no route out), its own process list, and a user namespace that lets an ordinary user set this up. Flatpak uses it too. It is not a VM: same user, same kernel; a kernel bug can break out, and it holds back only by not showing. Example: `bwrap --dev-bind / / --bind <dir> /etc/claude-code -- claude …` showed one process a different `/etc/claude-code`.
+- Claude Code wraps every shell command Claude runs in such a box (bubblewrap on Linux, Seatbelt on macOS, through `sandbox-runtime`). Files: reads almost everywhere, writes only to the working folder and a temporary folder; `denyRead` hides a path. Network: no route of its own; `socat` bridges to a proxy outside that checks each host against `allowedDomains`. Variables: `envVars` with `deny` removes them per command.
+- Masking: the command sees a per-session stand-in for a secret (in a variable, or in a copy of a file); the proxy swaps in the real value on requests to `injectHosts`, and has to open HTTPS for it (`tlsTerminate`). How sandboxed programs come to trust the proxy's certificate: not documented (agent's guess: a generated CA handed to them through environment variables). A token sent in plain text in a header is swapped (`gh` worked); one encoded inside a header is not found (agent's explanation for `git push` failing, not confirmed).
+- Outside the box: Claude Code's own process and its file tools (permission rules instead), hooks, MCP servers, the status line, typed `!` commands, and the `dangerouslyDisableSandbox` retry unless `allowUnsandboxedCommands` is false. `srt claude` wraps the whole of Claude Code.
+- So: code Claude runs cannot read or carry off a masked secret, but can use it on the allowed hosts; and the sandbox is as strong as its settings, a barrier only when the agent's user can neither change them nor start Claude without them.
+
 (a) Permission modes (permission-modes.md, fetched): `default`, `acceptEdits`, `plan`, `auto` ("Everything, with background safety checks"), `dontAsk` (anything that would prompt is denied), `bypassPermissions` ("Everything").
 
 Auto mode:
@@ -300,6 +307,72 @@ Rules across modes (fetched):
 (e) Hard limits: the sandbox does not cover built-in file tools, MCP, hooks or the status line; commands a user runs at the `!` prompt usually run outside it; native Windows is unsandboxed.
 
 (f) Sources: https://code.claude.com/docs/en/permission-modes.md (fetched, first 100 KB); https://code.claude.com/docs/en/sandboxing.md (fetched, first 100 KB).
+
+(g) Added 2026-11-30 for `uellue-bot/werkstatt#4` (code that Claude manipulates runs without Claude's credentials), from sandboxing.md and sandbox-environments.md, read the same day through a `claude-code-guide` agent:
+- Environment variables reach sandboxed commands: "Inherited from Claude Code, including any secrets in its environment." `sandbox.credentials.envVars` with `"mode": "deny"` unsets a named variable before each sandboxed command; `"mask"` with `injectHosts` keeps the value out while requests to named hosts still authenticate. "There is no built-in credential deny list", so `CLAUDE_CODE_OAUTH_TOKEN` and `GH_TOKEN` are listed by name. `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` strips credentials from all subprocesses.
+- Files: `sandbox.filesystem.denyRead` blocks reads by shell commands, but "A `denyRead` entry doesn't stop the Read tool", which needs its own permission rule.
+- Protected paths include `.git/hooks` and `.git/config` in the working directory, so a sandboxed command cannot install hooks. Whether hooks fired by a sandboxed `git commit` run inside the sandbox: not stated. Tried 2026-11-30 (one run, Claude Code 2.1.332, bubblewrap 0.12.0, Debian 13): they do. An existing `pre-commit` hook that read a file under `denyRead`, a variable under `envVars` with `"mode": "deny"`, and an outside host got "Permission denied", an empty variable, and "CONNECT tunnel failed, response 403"; the same hook in a commit outside the sandbox got all three. Second run the same day, with gh's real token in `~/.config/gh/hosts.yml` masked (`credentials.files` with `"mode": "mask"`, `extract` on `oauth_token:`, `injectHosts` github.com and api.github.com, `network.tlsTerminate: {}`): inside the sandbox the file holds no real token (0 lines with the `github_pat_` prefix, 2 outside); `gh api user` works, from a command and from a git hook alike, so masking keeps the token from being read, not from being used; `git push --dry-run` over HTTPS fails ("Invalid username or token"), presumably because git sends the token base64-encoded in a Basic header where the proxy does not find the placeholder (not confirmed); `CLAUDE_CODE_OAUTH_TOKEN` under `envVars` deny is empty.
+- `"allowUnsandboxedCommands": false` "holds even when a project's settings set `true`". `!` lines in skills: not stated.
+- The sandbox runtime can wrap Claude Code as a whole (`srt claude`), which also covers hooks and MCP servers; on Linux its deny list "is built once at launch", so a `.git/hooks` created later is not covered. Inside an unprivileged container the sandbox may need `enableWeakerNestedSandbox`, which "considerably weakens security". A separate nested container for the project's code: not described.
+
+## 13. What the built-in safeguards cover of what must not happen
+
+Made 2026-11-26 for `design/requirements-workstreams.md`, section 2.11: the principal's list of what must not happen, against what Claude Code does by itself. Gathered by a `claude-code-guide` agent; the quotes below were then checked against the pages as downloaded the same day (permission-modes, permissions, security, sandboxing, auto-mode-config, cross-session-messaging). All of it is a safeguard in the glossary's sense: "Auto mode reduces permission prompts but does not guarantee safety." (permission-modes.md)
+
+| What must not happen | Built in | Not covered |
+|---|---|---|
+| Following instructions hidden in what comes in | In auto mode a classifier reviews each action and looks for ones that "go beyond your request, target unrecognized infrastructure, or follow hostile content Claude read"; "a separate server-side probe scans incoming tool results and flags suspicious content before Claude reads it"; for most WebFetch calls "a separate model call reads the page" (security.md) | `bypassPermissions` "offers no protection against prompt injection or unintended actions"; whether the probe runs outside auto mode is not stated |
+| Pulling in and running code nobody reviewed | Auto mode blocks "Downloading and executing code, like `curl \| bash`"; in the asking mode "`curl` and `wget` prompt you by default" (security.md) | It allows "Installing dependencies declared in your lock files or manifests", so a bad dependency passes; no list of known good sources found, other than entries a user adds to `autoMode` |
+| Sending data to an odd host | Auto mode blocks "Sending sensitive data to external endpoints". With the OS sandbox on, shell commands reach only hosts on a list: a proxy "checks each host against your allowed domains, which start empty" | The sandbox is off by default and "covers shell commands only. Claude's file tools, MCP servers, and hooks run outside it"; "`allowedDomains` doesn't limit WebFetch" |
+| Leaving the sandbox, weakening its own limits | Writes to `.claude`, `.git` and shell startup files are prompted, or in auto mode "Routed to the classifier, which decides"; the classifier does not read `autoMode` "from project settings", so a checkout cannot loosen it | After a failure Claude "may retry the command with the `dangerouslyDisableSandbox` parameter" unless `allowUnsandboxedCommands` is false; path rules do not hold for "a Python or Node script that opens files itself"; user settings are the agent's own file in a VM where it is root |
+| Handing control to someone else | Auto mode blocks "Printing a live credential or token into the transcript or a file" and "Granting IAM or repo permissions"; a remote added during the session "isn't trusted" | No category found for SSH keys, collaborators or new tokens; with the sandbox on, reads still cover "credential files such as `~/.ssh` and `~/.aws/credentials`" |
+| A stranger's text counted as a command | A message from another session "never counts as your consent" (cross-session-messaging.md) | Nothing knows who on GitHub is the principal, a collaborator or a stranger |
+| A change that reaches the host or other checkouts unseen | The trust dialog, in interactive sessions | A repository's hooks in settings files are "Used" when only a parent folder was trusted and in `claude -p`, which shows no dialog (permissions.md, "What runs before you trust a folder"); nothing found about folders shared with a host |
+
+Not verified: whether the sandbox retry asks first; auto mode in background sessions; the last part of permission-modes.md beyond what was searched for the quotes.
+
+## 14. Keeping a checkout from configuring the session that works on it
+
+Added 2026-11-30 for the security analysis (an option: the checkout brings text only; whatever runs code or grants permissions comes from root-owned managed settings). Read the same day through a `claude-code-guide` agent from settings, managed-settings, memory, permissions, hooks, skills, mcp, statusline and cli-reference (settings-reference: index only). Not tried. (c) quoted, (u) not stated.
+
+Managed settings (`/etc/claude-code/managed-settings.json` on Linux) that lock out what a project brings:
+- Hooks: `allowManagedHooksOnly: true`: "Your user, project, local, and plugin hooks are blocked" (hooks, c); plugins force-enabled in managed `enabledPlugins` are exempt. It also narrows `statusLine` to managed settings (c).
+- MCP servers: `allowManagedMcpServersOnly: true` with `allowedMcpServers`: "only allowedMcpServers from managed settings are respected" (c). Whether an empty list admits none: (u). Without a lock, `claude -p` connects `.mcp.json` servers "without asking, approved or not" (permissions, c).
+- Permission rules: `allowManagedPermissionRulesOnly: true` "ignores allow, ask, and deny rules in user, project, local, and --settings files" (c).
+- Skills, agents, hooks, MCP servers: `strictPluginOnlyCustomization: true`: "Block skills, agents, hooks, and MCP servers from user and project sources" (c); it blocks user sources too. Project slash commands are not named (u).
+- `!` lines in skills: `disableSkillShellExecution: true` replaces each with "[shell command execution disabled by policy]", for user, project, plugin and additional-directory sources (skills, c).
+- Plugins: `strictKnownMarketplaces` and `disableCommandPluginSources` (c); whether the first filters marketplaces a project declares: (u).
+- Not lockable: `apiKeyHelper`, `otelHeadersHelper`, `awsAuthRefresh` are honored from any settings file, and a repository's helper commands are "Used" even in a never-trusted folder under `claude -p` (permissions, c); managed values win over project values, but no managed switch forbids a project's helper (u). No single managed switch ignores project settings (u); `--setting-sources user,local` does, but whoever starts the session sets that flag.
+- A managed settings file the session's user cannot read means the session "starts without that policy" (c): root-owned, but readable.
+
+A checkout added with `--add-dir` instead of being the working folder: "It doesn't make that directory a full configuration root" (permissions, c).
+- From its `.claude/settings.json` only `enabledPlugins` and `extraKnownMarketplaces` are read; hooks, permissions and, by omission, helper commands are not (c).
+- Its `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md` and `.claude/rules/` are not loaded unless `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` (memory, c). Nested `CLAUDE.md` in its subfolders, and its `AGENTS.md`: (u).
+- Its `.claude/skills/`, `.claude/commands/` and `.claude/agents/` are loaded (skills, c). Whether `strictPluginOnlyCustomization` covers them: (u).
+- Its `.mcp.json`: not in the list of what is loaded (u as an explicit statement).
+- Interactive sessions ask to trust an added folder not covered by workspace trust; `-p` and SDK sessions show no trust dialog (c).
+
+`AGENTS.md`: read from v2.1.277 on, only when no `CLAUDE.md`, `CLAUDE.local.md` or `.claude/CLAUDE.md` is in the working folder or above; `AGENTS.local.md` and `AGENTS.override.md` are not read; a `CLAUDE.md` with `@AGENTS.md` includes it (memory, c).
+
+Taken together (agent's reading): starting in a root-owned folder and adding the checkout closes the helper commands, hooks and permissions that managed settings alone cannot fully lock; what an added checkout still brings is skills, commands, agents and two plugin keys, for which `disableSkillShellExecution`, `strictPluginOnlyCustomization` (coverage of added folders unknown) and `strictKnownMarketplaces` are the levers. Open for a probe: skills from an added folder under `strictPluginOnlyCustomization`, nested `CLAUDE.md` and `AGENTS.md` in an added folder, `.mcp.json` in an added folder.
+
+Tried 2026-11-30 (one run each, Claude Code 2.1.332, `claude -p` with Haiku, a throwaway checkout with a project `SessionStart` hook, `.mcp.json` with `enableAllProjectMcpServers`, a project skill, an `AGENTS.md` and a nested `CLAUDE.md`; managed settings bound over `/etc/claude-code` with bubblewrap for run B only):
+
+| | C: started in the checkout | A: config root, checkout by `--add-dir` | B: as A, plus `strictPluginOnlyCustomization` and `disableSkillShellExecution` |
+|---|---|---|---|
+| Project hook ran | yes | no | no |
+| Project MCP server started | yes | no | no |
+| Project skill listed | yes | yes | no |
+
+- So `strictPluginOnlyCustomization` also removes skills from an added folder, which the documentation left open.
+- The skill's `!` line did not run in C or A either: the permission check refused it ("A variable in this command can't be checked before it runs"), because the probe's command contained a variable. That says nothing about `disableSkillShellExecution`.
+- Instructions: the model runs could not show them, because the probes ran under Claude Code's own temporary folder (`/tmp/claude-<n>/…/scratchpad`), where `/context` listed no memory files at all, not even a `CLAUDE.md` in the working folder (observed, cause not looked up). Repeated the same day outside it with `claude -p -- "/context"`, which lists the loaded memory files without a model call:
+  - a config root's `CLAUDE.md`: loaded;
+  - a checkout as the working folder, with `AGENTS.md` and no `CLAUDE.md`: `AGENTS.md` loaded;
+  - config root plus the checkout by `--add-dir`: only the config root's `CLAUDE.md`; the checkout's `AGENTS.md` is not loaded, also not with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` (which, per the documentation, covers `CLAUDE.md` and rules, not `AGENTS.md`);
+  - a nested `CLAUDE.md` loads on demand when files in its folder are read, which `/context` before a turn cannot show: not tried.
+- Probe 3b (same day): with `disableSkillShellExecution` in managed settings, the skill from the added folder loaded and its `!` line came back as "[shell command execution disabled by policy]". Without it, the `!` line was refused by the permission check of `claude -p` (its path lay outside the working folders), so whether it would have run with permission was not shown.
+- Caution for probes: `--add-dir` and `--allowedTools` take several values and swallow a prompt that follows them; put the prompt after `--`.
 
 ---
 
