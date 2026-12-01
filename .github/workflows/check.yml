@@ -10,7 +10,9 @@ jobs:
       - run: ./check.sh -v
   # Ledger 326, FMEA rows 32 and 33: a pull request that touches code which
   # runs on users' machines, or that decides where users get the plugin from,
-  # is flagged for the principal's attention. It warns and never fails.
+  # is flagged for the principal's attention. It warns and never fails. A
+  # pull request runs its own copy of this file, so the job points the reader
+  # at files; it does not guard them.
   attention:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -32,8 +34,10 @@ jobs:
           {
             echo "### Needs a close look: code that runs on users' machines, or where they get the plugin from"
             echo
-            printf -- '- `%s`\n' $files
+            printf '%s\n' "$files" | while IFS= read -r f; do
+              printf -- '- `%s`\n' "$f"
+            done
           } >> "$GITHUB_STEP_SUMMARY"
-          for f in $files; do
+          printf '%s\n' "$files" | while IFS= read -r f; do
             echo "::warning file=$f::Changes code that runs on users' machines or where they get the plugin from: read this diff line by line."
           done
