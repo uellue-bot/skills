@@ -40,6 +40,14 @@ _Avoid_: user list, persona file
 The project's committed list of proposals with their decisions, skill friction and notes for the next debrief.
 _Avoid_: backlog, log, kaizen file (as its name: "backlog" is the project's own list of work, such as its issues; `words.md` may say "the backlog for how the work is done" to explain the ledger to a newcomer)
 
+**Public tracker**:
+The issue tracker of the project's upstream repository (here `uellue/skills`): public-facing discussion, contributions from third parties, information for other users.
+_Avoid_: upstream issues (as its name), main tracker
+
+**Working tracker**:
+The issue tracker of the agent's fork (here `uellue-bot/skills`): the detailed working discussion between the principal and the agents, open to others but messy; pull requests are reviewed there before the principal opens them upstream.
+_Avoid_: bot tracker, internal tracker (it is public)
+
 **Proposal**:
 A numbered change in the ledger, with a destination, an effort and a decision.
 _Avoid_: recommendation, suggestion, action item
@@ -199,6 +207,14 @@ _Avoid_: production, prod, hardware (too narrow)
 **Stand-in**:
 What work runs against instead of the real thing: a simulator, a copy of the data, a preview or staging service, a dry run.
 _Avoid_: mock, fake, sandbox
+
+**Barrier**:
+A limit enforced where no session it restricts can change it: on GitHub, in the account's settings in the browser, on the host of a VM. Example: GitHub refuses the bot's push to the principal's repository.
+_Avoid_: guardrail (used for both this and a safeguard)
+
+**Safeguard**:
+A check within the agent's reach that catches slips but would not stop an agent set on getting past it: a hook in the VM, a rule in the instructions, a review by another agent. Safeguards differ in strength: a setting the agent would have to change on purpose holds better than an instruction it can simply overlook.
+_Avoid_: guardrail, barrier (for a check the agent could get past)
 
 ### The plugin on itself
 
