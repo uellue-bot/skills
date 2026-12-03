@@ -32,8 +32,8 @@ Stops with status 1, prints no link and says why, when:
     private-use, unassigned and surrogate characters, line and paragraph separators, spaces other than
     U+0020, blank-looking letters (U+3164, U+115F, U+1160, U+FFA0, U+2800, U+034F, U+17B4, U+17B5) and
     variation selectors are refused. So an emoji with a variation selector or a joiner is refused too;
-    write it without. Also refused: a Markdown comment line (`[//]: #`), a title with two spaces in a row
-    and a title over 256 characters;
+    write it without. Also refused: a Markdown comment line (`[//]: #`), a title with a tab or two
+    spaces in a row, and a title over 256 characters;
   - the link is longer than 6000 characters (LIMIT in the script; the length and the limit are named); the
     text is not shortened.
 
@@ -189,6 +189,8 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
         raise Refused("title: holds a line break; a title is one line")
     if len(title) > MAX_TITLE:
         raise Refused(f"title: {len(title)} characters, over the limit of {MAX_TITLE}; shorten it")
+    if "\t" in title:
+        raise Refused("title: holds a tab, which the form shows as a gap; use a space")
     if "  " in title:
         raise Refused("title: holds two or more spaces in a row, which the form shows as one; use one")
     unseen(title, "title")

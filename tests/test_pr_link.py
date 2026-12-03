@@ -356,6 +356,10 @@ class HiddenText(Base):
         self.refused(self.run_script(title="a   b"), "title", "space")
         self.parsed(self.run_script(title="a b c"))
 
+    def test_a_tab_in_the_title(self):  # a run of tabs shows as a gap, like a run of spaces
+        self.refused(self.run_script(title="Fix" + "\t" * 100 + "Closes #9"), "title", "tab")
+        self.refused(self.run_script(title="a\tb"), "title", "tab")
+
     def test_a_title_over_256_characters(self):
         self.parsed(self.run_script(title="x" * 256))
         self.refused(self.run_script(title="x" * 257), "title", "256")
@@ -401,7 +405,7 @@ class HiddenText(Base):
         self.refused(self.run_script(title="A" + chr(0xDCFF) + "B"), "title")
 
     def test_visible_text_and_ordinary_white_space_are_kept(self):
-        for text in ["plain words", "tab\there", "café", "e" + chr(0x301) + " (combining accent)", "日本語",
+        for text in ["plain words", "café", "e" + chr(0x301) + " (combining accent)", "日本語",
                      chr(0x1F916) + " robot", "a·b", "quote “x”", "dash – x", "äöü"]:
             with self.subTest(text=text):
                 q = self.parsed(self.run_script(title=text, body=text + "\nmore"))
