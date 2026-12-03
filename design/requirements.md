@@ -217,6 +217,10 @@ Interviewed: the principal in person, from 2026-11-09; drafted first from the re
 - The session setup for the first round with the principal, step by step at the work computer (item 31), including the two checks above.
 - Then: the brief itself, its acceptance examples in `design/examples.md`, the hand-over check.
 
+## Topic: an agent account working on a fork (ledger 324)
+
+Moved to Werkstatt's repository (`uellue/werkstatt`), `design/requirements.md`, section 4.
+
 ## Topic: an adversarial walk-through for security (FMEA with a black hat)
 
 Started 2026-11-27, from a failure-mode analysis of the workstreams setup run by hand (record kept privately); the idea and its first notes are in the ledger's inbox (`design/kaizen.md`, 2026-11-27). Not yet a skill; reuse from the walk-through and the hallway test to be checked when it is built.
