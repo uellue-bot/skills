@@ -18,8 +18,9 @@ digits and `. _ - / + @`, kept as they are).
 
 The description begins with the mark of an agent's draft, as a line of its own (MARK in the script:
 `Drafted by an agent; not yet read by a person.`, then an empty line). It counts as present only when it is
-exactly the first line of the file, so a copy at the end, in a code block or in a link's title does not
-count; then the mark is added once. Line breaks of the file become line feeds. The file is read as UTF-8, up to 1,000,000 bytes, and
+exactly the first line of the file and the second line is empty (else the next line would join its paragraph),
+so a copy at the end, in a code block or in a link's title does not count; then the mark and an empty line
+are put in front. Line breaks of the file become line feeds. The file is read as UTF-8, up to 1,000,000 bytes, and
 must be a regular file (a link to one is followed; a pipe or a device is refused, since reading it could hang).
 
 Stops with status 1, prints no link and says why, when:
@@ -196,7 +197,7 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
     unseen(title, "title")
     unseen(description, "description")
     body = description.rstrip()
-    if body.split("\n", 1)[0] != MARK:
+    if body != MARK and not body.startswith(MARK + "\n\n"):  # an empty line after it, or the next line joins its paragraph
         body = f"{MARK}\n\n{body}" if body else MARK
     head = f"{head_owner}:{head_branch}"
     link = (f"https://github.com/{owner}/{repo}/compare/{quote(base_branch, safe=PATH_SAFE)}...{head_owner}:{quote(head_branch, safe=PATH_SAFE)}"
