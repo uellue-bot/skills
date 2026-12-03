@@ -8,11 +8,13 @@ cp(), so that this file shows what it tests (a literal one would be invisible he
 openspec/changes/s2-ready-link/specs/ready-link/spec.md of Werkstatt's repository.
 """
 
+import importlib.util
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -291,6 +293,17 @@ class Names(Base):
                 git = subprocess.run(["git", "check-ref-format", "--branch", b], capture_output=True, text=True)
                 self.assertEqual(git.returncode, 0)
                 self.assertEqual(self.run_script(head_branch=b).code, 0)
+
+    def test_the_path_is_encoded_even_if_a_name_got_past_the_check(self):  # a second line of defence, tried alone
+        spec = importlib.util.spec_from_file_location("pr_link", SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with unittest.mock.patch.object(mod, "check_branch", lambda v, option: v):
+            link, head, _ = mod.build(BASE, "ma in?x=1#y&z", "octo-bot", "h&y=2 z%/ä", "T", "D")
+        u = urlsplit(link)
+        self.assertEqual(u.path, "/octo-org/octo-repo/compare/ma%20in%3Fx%3D1%23y%26z...octo-bot:h%26y%3D2%20z%25/%C3%A4")
+        self.assertEqual(u.fragment, "")
+        self.assertEqual([k for k, _ in parse_qsl(u.query)], ["quick_pull", "title", "body"])
 
     def test_bad_owners(self):
         for o in ["", "octo bot", "a/b", "a:b", "-a", "a-", "a..b", "a@evil.example", "a.b", "a_b", "a?b", "a#b",
