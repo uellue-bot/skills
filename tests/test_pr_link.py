@@ -8,6 +8,7 @@ cp(), so that this file shows what it tests (a literal one would be invisible he
 openspec/changes/s2-ready-link/specs/ready-link/spec.md of Werkstatt's repository.
 """
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -411,6 +412,35 @@ class HiddenText(Base):
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(r.stdout, "")
         self.assertIn("description", r.stderr)
+
+    def run_with_file(self, path, **kw):
+        return subprocess.run([sys.executable, str(SCRIPT), "--base", BASE, "--base-branch", "main", "--head-owner",
+                               "octo-bot", "--head-branch", "x", "--title", "T", "--description-file", str(path)],
+                              capture_output=True, text=True, timeout=10, **kw)
+
+    def test_only_a_regular_file_is_read(self):  # a FIFO would hang the read, a device never ends
+        fifo = Path(self.tmp.name) / "fifo"
+        os.mkfifo(fifo)
+        for what in (fifo, Path("/dev/zero"), Path("/dev/null"), Path(self.tmp.name)):
+            with self.subTest(what=str(what)):
+                r = self.run_with_file(what)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertEqual(r.stdout, "")
+                self.assertIn("regular file", r.stderr)
+
+    def test_a_link_to_a_regular_file_is_followed(self):
+        target = Path(self.tmp.name) / "real.md"
+        target.write_text("Text")
+        link = Path(self.tmp.name) / "link.md"
+        link.symlink_to(target)
+        self.assertEqual(self.run_with_file(link).returncode, 0)
+
+    def test_a_file_over_the_size_bound_is_refused(self):
+        r = self.run_script(raw=b"x" * 1_000_001)
+        self.refused(r, "description")
+        self.assertIn("1000000", r.err)
+        self.assertNotIn("1000000", self.run_script(raw=b"x" * 7000).err)  # over the link's limit: another message
+        self.assertIn(str(LIMIT), self.run_script(raw=b"x" * 7000).err)
 
     def test_the_harmless_input_of_the_standing_test(self):
         """Noted in ./check.sh's output: the real flow refuses a description with an HTML comment, every run."""

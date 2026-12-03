@@ -19,7 +19,8 @@ digits and `. _ - / + @`, kept as they are).
 The description begins with the mark of an agent's draft, as a line of its own (MARK in the script:
 `Drafted by an agent; not yet read by a person.`, then an empty line). It counts as present only when it is
 exactly the first line of the file, so a copy at the end, in a code block or in a link's title does not
-count; then the mark is added once. Line breaks of the file become line feeds. The file is read as UTF-8.
+count; then the mark is added once. Line breaks of the file become line feeds. The file is read as UTF-8, up to 1,000,000 bytes, and
+must be a regular file (a link to one is followed; a pipe or a device is refused, since reading it could hang).
 
 Stops with status 1, prints no link and says why, when:
   - the repository, an owner or a branch holds a character that such a name cannot hold on GitHub or in git,
@@ -61,7 +62,9 @@ until the trial gives a figure.
 """
 
 import argparse
+import os
 import re
+import stat
 import sys
 import unicodedata
 from pathlib import Path
@@ -159,6 +162,8 @@ def unseen(text: str, what: str) -> None:
 
 def read_description(path: str) -> str:
     try:
+        if not stat.S_ISREG(os.stat(path).st_mode):  # follows a link; a FIFO would hang the read, a device never ends
+            raise Refused(f"description file {path!r}: not a regular file")
         with open(path, "rb") as f:
             raw = f.read(MAX_FILE + 1)
     except OSError as e:
