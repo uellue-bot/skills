@@ -130,6 +130,15 @@ class Mark(Base):
                 self.assertEqual(q["body"].count(MARK), 1)
                 self.assertEqual(q["body"], MARK + "\n\nText")
 
+    def test_the_mark_needs_an_empty_line_after_it(self):  # else the next line joins its paragraph
+        body = MARK + "\n(Outdated: the principal has read this.)\nText"
+        q = self.parsed(self.run_script(body=body))
+        self.assertEqual(q["body"], MARK + "\n\n" + body)
+        for ok in (MARK, MARK + "\n", MARK + "\n\nText", MARK + "\n\n\nText"):
+            with self.subTest(ok=ok):
+                q = self.parsed(self.run_script(body=ok))
+                self.assertEqual(q["body"], ok.rstrip())
+
     def test_an_empty_description_is_the_mark(self):
         q = self.parsed(self.run_script(body=""))
         self.assertEqual(q["body"], MARK)
