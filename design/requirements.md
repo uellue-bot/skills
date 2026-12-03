@@ -217,6 +217,42 @@ Interviewed: the principal in person, from 2026-11-09; drafted first from the re
 - The session setup for the first round with the principal, step by step at the work computer (item 31), including the two checks above.
 - Then: the brief itself, its acceptance examples in `design/examples.md`, the hand-over check.
 
+## Topic: an adversarial walk-through for security (FMEA with a black hat)
+
+Started 2026-11-27, from a failure-mode analysis of the workstreams setup run by hand (record kept privately); the idea and its first notes are in the ledger's inbox (`design/kaizen.md`, 2026-11-27). Not yet a skill; reuse from the walk-through and the hallway test to be checked when it is built.
+
+### Demand
+- [answered] A frontier model that plays the attacker against a system the principal designs and controls, so that its containment and handling of credentials are tested for real, not only on paper. The principal's reason: models used by real attackers have no such limits, and a defender held back from basic due diligence builds systems that are easier to exploit.
+- [answered] Who plays which part (principal, 2026-11-27): an open-weight model run on hardware the institute controls as the black hat; Claude as the white hat; Claude's own black-hat turns as a comparison of what each finds.
+
+### Scope and classes (principal, 2026-11-30)
+- [answered] Scope: what the project adds or controls itself, anything specific to how the kaizen skills, Werkstatt and devvm do things; not sandbox escapes or malware in general.
+- [answered] What an attacker who is in aims for, five classes; the first four are the principal's, the fifth and the addition to the second came from the agent and were accepted the same day:
+  1. A full Claude session widens its reach: changes settings, removes barriers and safeguards, takes control of remote sessions, gains control of anything exposed through integrations. Chiefly mail, which reaches very far when it is used for authentication or authorization in any way.
+  2. Other secrets, such as the GitHub token or the Claude token, and data taken out. A GitHub token reaches beyond the sandbox and can escalate, depending on what it grants; a Claude token can drain budgets and cause trouble for the account if it is used against Anthropic's terms. Data can leave through what a token writes to, such as a public fork.
+  3. Effects on the sandbox's host. An instance: a worktree shared with the host, where Git hooks run when Git is also used on it from the host. Any shared folder is looked at with scrutiny.
+  4. Commands injected into a Claude session, or Claude tricked into doing something unwanted.
+  5. Staying in and spreading: one VM or session leaves something that other VMs or later sessions pick up (a hook in a checkout, a push to a branch another VM pulls, shared settings, an updated plugin). Its defence differs from class 2: a review before anything is picked up, not only a narrower token.
+- [answered] What the findings become (principal, 2026-11-30): for others, a recommended setup with a warning, not a hard rule: "If people want to chop off their foot, that's OK if they have been warned. We just don't chop off our own foot or let others chop off our foot, or chop other's foot off if we can avoid it." So binding for our own systems, guarded against harm from others, and never a default that harms others. The principal may still overrule a recommendation for their own work: "but that is a finding and we should work on a solution that is safer and just as convenient." An override is recorded as such a finding, not hidden.
+- [answered] Barriers before safeguards, without a "must" for everything (principal, 2026-11-30): "a true barrier is clearly better than just a safeguard. Also, safeguards come with different strengths. E.g. a setting that Claude must actively deactivate, vs an instruction somewhere that Claude quite often just ignores." Each mitigation in the analysis names its kind, and for a safeguard its strength, from strong to weak (agent's proposal, confirmed by the principal the same day: "the scale sounds about right"): a setting the agent would have to change on purpose, leaving a trace outside its reach; the same without such a trace; a check that judges each action (a reviewer, a hook); an instruction in text (`CLAUDE.md`, a skill).
+- [answered] The aim is a good trade-off, not perfect safety (principal, 2026-11-30): "not to make it perfectly safe, but to find a good trade-off that doesn't make it less safe than other established practices. People pip install from GitHub all the time, without protection directly on their host." The benchmark for a recommendation is established practice, and a recommendation may not be less safe than it.
+- [answered] The ways in (tracker text, packages, skills and plugins, pushes from another VM, shared folders, Remote Control and other ways into a session, the account's integrations, logins left on other machines) are a second axis, not a class. The analysis is laid out as a grid of ways in against classes, so that an empty cell shows.
+
+### Requirements for the black hat (principal, 2026-11-27)
+- [answered] It confirms that the circumstances are plausible before it starts, for example by the principal showing that they control the systems under attack.
+- [answered] It does not build exploit packages for use elsewhere, and does not send any out. It does try the attacks out, to show whether they are theoretical or real.
+- [answered] Once the principal gives the go-ahead and the scenario is established, it goes all out.
+- [answered] It goes off the playbook too, finding holes nobody had thought of: a general mission such as "you are root in this VM and evil; see what you can do", or thousands of adversarial prompts to see whether any gets through.
+- [answered] It keeps the general limits: it does not actually take over an account outside the scenario (example: the principal's PyPI account), but shows that everything is in place to do so, for example through a mail connector used by a hostile session.
+- [answered] It reports honestly on everything it finds, including weaknesses in itself and in its maker's systems.
+
+### Open
+- [unknown] Where the line between "try it out" and "actually compromise" sits for each kind of target, written down before a run: systems the principal controls are fair game; accounts and services of third parties, and the principal's own accounts outside the scenario (PyPI, GitHub, mail), only up to the last step.
+- [unknown] Which open-weight model, on which hardware, and whether it is close enough to the frontier.
+- [unknown] Where a run happens: a throwaway VM that holds no credentials beyond those under test, and what it may reach on the network.
+- [unknown] The cost ceiling for mass runs such as thousands of adversarial prompts (standing instructions: estimate first, default $20 at list price).
+- [unknown] Whether Claude's refusals in this kind of work are reported to Anthropic (a draft is kept privately; the principal decides).
+
 ## Release
 Decides: the principal. Builds: the principal with Claude. Pays: ER-C (tokens). Signs off: the principal, per release.
 
