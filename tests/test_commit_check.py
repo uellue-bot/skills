@@ -194,6 +194,26 @@ class TestCommitCheck(unittest.TestCase):
                         self.assertTrue(any(want in v for v in verdicts), (want, verdicts))
                 self.hook()  # mark the second commit as looked at
 
+    def test_git_hook_reads_a_message_with_non_utf8_or_nul_bytes(self):
+        # grep calls such a message "binary" and prints "binary file matches" instead of the line
+        (self.repo.root / "plugins").mkdir(exist_ok=True)
+        (self.repo.root / "plugins" / "f.txt").write_text("x")
+        self.repo.git("add", "-A")
+        for name, raw in (("latin1", b"Caf\xe9\n\nCloses octo-org/octo-repo#13\n\nLedger: 310\n"),
+                          ("nul", b"Onboarding\x00\n\nCloses octo-org/octo-repo#13\n\nLedger: 310\n")):
+            with self.subTest(name):
+                msg = self.tmp / f"msg-{name}"
+                msg.write_bytes(raw)
+                r = subprocess.run(["sh", str(GIT_HOOK), str(msg)], cwd=self.repo.root, env=self.env_c(),
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertNotIn("binary file", r.stdout + r.stderr)
+                self.assertIn("'Closes octo-org/octo-repo#13' closes the issue", r.stderr)
+                self.assertNotIn("cites issue", r.stderr)  # the closing line satisfies the row
+
+    def env_c(self):
+        return self.repo.env | {"LC_ALL": "C.UTF-8"}
+
 
 if __name__ == "__main__":
     unittest.main()
