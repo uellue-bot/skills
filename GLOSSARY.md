@@ -36,6 +36,14 @@ _Avoid_: admin, responsible
 The project's file of personas, `design/stakeholders.md`, each marked as described by the people it describes or imagined.
 _Avoid_: user list, persona file
 
+**Public tracker**:
+The issue tracker of the project's upstream repository (here `uellue/skills`): public-facing discussion, contributions from third parties, information for other users.
+_Avoid_: upstream issues (as its name), main tracker
+
+**Working tracker**:
+The issue tracker of the agent's fork (here `uellue-bot/skills`): the detailed working discussion between the principal and the agents, open to others but messy; pull requests are reviewed there before the principal opens them upstream.
+_Avoid_: bot tracker, internal tracker (it is public)
+
 **Ledger**:
 The project's committed list of proposals with their decisions, skill friction and notes for the next debrief.
 _Avoid_: backlog, log, kaizen file (as its name: "backlog" is the project's own list of work, such as its issues; `words.md` may say "the backlog for how the work is done" to explain the ledger to a newcomer)
