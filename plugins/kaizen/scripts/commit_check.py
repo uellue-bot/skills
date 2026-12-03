@@ -17,8 +17,8 @@ PostToolUseFailure then, not this hook.
                                  print the warnings, one per line (for tests and for a project's own git hook)
 
 Checks: a row of the project's ledger (design/kaizen.md, design/archive/*.md) named in the `Ledger:` trailer
-that cites an issue ("issue 13") wants a reference ("Refs #13", or a closing keyword); a closing keyword
-(Closes, Fixes, Resolves #N) closes the issue on merge, so only after the person confirmed; a `Ledger:` line
+that cites an issue ("issue 13") wants a reference ("Refs #13" or "Refs owner/repo#13", or a closing keyword);
+a closing keyword (Closes, Fixes, Resolves, then #N or owner/repo#N) closes the issue on merge, so only after the person confirmed; a `Ledger:` line
 that git does not read as a trailer (a "Refs #13" line among the trailers hides them all).
 """
 
@@ -39,7 +39,8 @@ SLACK = 2  # seconds added to the command's duration: the reflog stamps whole se
 SEEN = "kaizen-commit-checked"  # in .git/info: the last commit looked at, so a second command does not repeat it
 SCISSORS = re.compile(r"^# -+ >8 -+$", re.M)
 KEYWORDS = r"(?:refs|close[sd]?|fix(?:e[sd])?|resolve[sd]?)"
-CLOSING = re.compile(r"(?:^|[^a-z])((?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#\d+)", re.I | re.M)
+TRACKER = r"(?:[a-z0-9-]+/[a-z0-9._-]+)?"  # the optional "owner/repo" of a reference that names its tracker
+CLOSING = re.compile(rf"(?:^|[^a-z])((?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +{TRACKER}#\d+)", re.I | re.M)
 ISSUE_IN_ROW = re.compile(r"\bissues? #?(\d+)", re.I)
 
 
@@ -85,7 +86,7 @@ def warnings(message: str, cwd: str) -> list[str]:
         for row in re.findall(r"\d+", " ".join(led)):
             line = re.search(rf"^\| {row} \|.*$", rows, re.M)
             for n in sorted({int(i) for i in ISSUE_IN_ROW.findall(line.group(0))} if line else set()):
-                if not re.search(rf"(?:^|[^a-z]){KEYWORDS}:? +#{n}(?!\d)", text, re.I | re.M):
+                if not re.search(rf"(?:^|[^a-z]){KEYWORDS}:? +{TRACKER}#{n}(?!\d)", text, re.I | re.M):
                     out.append(f"ledger row {row} cites issue {n} and the message has no 'Refs #{n}'; if the "
                                "commit is not pushed, add it with git commit --amend, otherwise tell the person "
                                "instead of rewriting a pushed commit")
