@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""The ready link: one link that opens GitHub's "Open a pull request" form with an agent's draft filled in.
+
+    pr_link.py --base OWNER/REPO --base-branch BRANCH --head-owner OWNER --head-branch BRANCH \\
+               --title TITLE --description-file FILE
+
+For a person who opens the pull request on their repository (the base) from a branch of the agent's fork (the
+head). The agent posts the link; the person clicks it, reads the form and creates the pull request. Opening
+the link creates nothing. The script does not post, open or create anything itself.
+
+Prints four lines: the link, then `Repository:`, `Base:` and `Head:` (`OWNER:BRANCH`) as plain text, so that
+the person can check both sides apart from the link. The link has the form
+`https://github.com/OWNER/REPO/compare/BASE...HEAD_OWNER:HEAD_BRANCH?quick_pull=1&title=...&body=...` and no
+other parameter (GitHub's page also lists labels, assignees, milestone, projects and template; none is used).
+Title and description are percent-encoded as a form field (`+` for a space); a branch name is percent-encoded
+in the path, its `/` is left as it is.
+
+The description ends with the mark of an agent's draft, once (MARK in the script; the line
+`🤖 Generated with [Claude Code](https://claude.com/claude-code)`): added when the file does not end with it. Line breaks of the file become line feeds. The file is read as UTF-8.
+
+Stops with status 1, prints no link and says why, when:
+  - the repository, an owner or a branch holds a character that such a name cannot hold on GitHub or in git,
+    or that would add a parameter or change the host (letters, digits, `.`, `_`, `-` and, in a branch, `/`
+    are allowed; a branch also follows git's rules for ref names);
+  - the title or the description holds an HTML comment, or a control or format character other than a line
+    break (in the description) or a tab: what the person cannot see in the form, with its line named;
+  - the link is longer than 6000 characters (LIMIT in the script; the length and the limit are named); the
+    text is not shortened.
+
+Sources, checked 2026-12-03 (read, not recalled):
+  - GitHub's page "Using query parameters to create a pull request" (docs.github.com/en/pull-requests/
+    collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/
+    using-query-parameters-to-create-a-pull-request): `quick_pull=1` opens the form for the compared branches,
+    `title` and `body` fill it, "Use `+` for spaces"; invalid parameters or missing permission return 404,
+    "URLs that exceed the server limit return a 414 URI Too Long error". It says nothing on forks, on the
+    limit's value or on branch names.
+  - GitHub's page "Comparing commits" (docs.github.com/en/pull-requests/committing-changes-to-your-project/
+    viewing-and-comparing-commits/comparing-commits): "Use owner-qualified branch names to compare branches
+    across forks", example `octo-org:main`. So the head is `OWNER:BRANCH`.
+
+Not checked, to be tried by a person by clicking a link made by this script: that the form opens for a head
+on a fork written `OWNER:BRANCH`, that it opens for a branch name with a `/`, and how long a link may be.
+An unauthenticated probe on 2026-12-02 got 200 at 6,087 characters and errors from 7,087 on; LIMIT is 6000
+until the trial gives a figure.
+"""
+
+import argparse
+import re
+import sys
+import unicodedata
+from pathlib import Path
+from urllib.parse import quote, quote_plus
+
+if sys.version_info < (3, 10):
+    sys.exit(f"{Path(sys.argv[0]).name} needs Python 3.10 or newer; this is {sys.version.split()[0]}")
+
+LIMIT = 6000  # characters of the whole link
+MARK = "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)"  # the mark of an agent's draft
+MAX_FILE = 1_000_000  # bytes read from the description file; a longer text is over the limit anyway
+
+OWNER = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
+REPO = re.compile(r"[A-Za-z0-9._-]{1,100}")
+BRANCH_CHARS = re.compile(r"[\w./-]+")  # \w: letters and digits of any script, and `_`
+
+
+class Refused(Exception):
+    pass
+
+
+def check_owner(value: str, option: str) -> str:
+    if not OWNER.fullmatch(value):
+        raise Refused(f"{option}: {value!r} is not a GitHub user or organisation name (letters, digits and `-`, at most 39)")
+    return value
+
+
+def check_repo(value: str, option: str) -> str:
+    if not REPO.fullmatch(value) or value in (".", "..") or value.endswith(".git"):
+        raise Refused(f"{option}: {value!r} is not a GitHub repository name (letters, digits, `.`, `_`, `-`, at most 100)")
+    return value
+
+
+def check_branch(value: str, option: str) -> str:
+    bad = (not BRANCH_CHARS.fullmatch(value) or ".." in value or "//" in value or value.startswith(("-", "/"))
+           or value.endswith(("/", ".")) or any(p.startswith(".") or p.endswith(".lock") for p in value.split("/")))
+    if bad:
+        raise Refused(f"{option}: {value!r} is not a branch name this link can carry (letters, digits, `.`, `_`, `-` and `/`; "
+                      "no `..`, `//`, no `.` or `-` at the start, no `.lock` ending, as git's rules for ref names)")
+    return value
+
+
+def unseen(text: str, what: str) -> None:
+    """Refuse an HTML comment or a character the form does not show; name the line of a description."""
+    for n, line in enumerate(text.split("\n"), 1):
+        where = f"{what}, line {n}" if what == "description" else what
+        if "<!--" in line:
+            raise Refused(f"{where}: holds an HTML comment (`<!--`), which the form may not show; remove it")
+        for ch in line:
+            if ch != "\t" and (unicodedata.category(ch)[0] == "C" or unicodedata.category(ch) in ("Zl", "Zp")):
+                name = unicodedata.name(ch, "no name")
+                raise Refused(f"{where}: holds U+{ord(ch):04X} ({name}), a control or format character the form does not show; remove it")
+
+
+def read_description(path: str) -> str:
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(MAX_FILE + 1)
+    except OSError as e:
+        raise Refused(f"description file {path!r}: cannot be read ({e.strerror})") from None
+    if len(raw) > MAX_FILE:
+        raise Refused(f"description file {path!r}: longer than {MAX_FILE} bytes, far over the link's limit of {LIMIT}")
+    try:
+        return raw.decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        raise Refused(f"description file {path!r}: not UTF-8 text") from None
+
+
+def build(base: str, base_branch: str, head_owner: str, head_branch: str, title: str, description: str) -> tuple[str, str]:
+    """The link and the head as `OWNER:BRANCH`; raises Refused."""
+    owner, sep, repo = base.partition("/")
+    if not sep:
+        raise Refused(f"--base: {base!r} is not OWNER/REPO")
+    owner, repo = check_owner(owner, "--base"), check_repo(repo, "--base")
+    base_branch = check_branch(base_branch, "--base-branch")
+    head_owner = check_owner(head_owner, "--head-owner")
+    head_branch = check_branch(head_branch, "--head-branch")
+    if "\n" in title:
+        raise Refused("title: holds a line break; a title is one line")
+    unseen(title, "title")
+    unseen(description, "description")
+    body = description.rstrip()
+    if not body.endswith(MARK):
+        body = f"{body}\n\n{MARK}" if body else MARK
+    head = f"{head_owner}:{head_branch}"
+    link = (f"https://github.com/{owner}/{repo}/compare/{quote(base_branch, safe='/')}...{head_owner}:{quote(head_branch, safe='/')}"
+            f"?quick_pull=1&title={quote_plus(title, safe='')}&body={quote_plus(body, safe='')}")
+    if len(link) > LIMIT:
+        raise Refused(f"the link is {len(link)} characters, over the limit of {LIMIT}; shorten the description "
+                      "(the script does not) or hand it over another way")
+    return link, head
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="pr_link.py", description=__doc__.split("\n\n", 1)[0], epilog=__doc__.split("\n\n", 1)[1],
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--base", required=True, metavar="OWNER/REPO", help="the repository the pull request goes to")
+    p.add_argument("--base-branch", required=True, metavar="BRANCH", help="the branch it merges into")
+    p.add_argument("--head-owner", required=True, metavar="OWNER", help="the owner of the fork that holds the branch")
+    p.add_argument("--head-branch", required=True, metavar="BRANCH", help="the fork's branch with the changes; it must exist there for the form to open")
+    p.add_argument("--title", required=True, help="the pull request's title, one line")
+    p.add_argument("--description-file", required=True, metavar="FILE", help="UTF-8 text of the description (the mark is added)")
+    a = p.parse_args(argv)
+    try:
+        link, head = build(a.base, a.base_branch, a.head_owner, a.head_branch, a.title, read_description(a.description_file))
+    except Refused as e:
+        print(f"pr_link.py: no link: {e}", file=sys.stderr)
+        return 1
+    print(f"{link}\nRepository: {a.base}\nBase: {a.base_branch}\nHead: {head}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
