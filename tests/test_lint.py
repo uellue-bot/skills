@@ -21,7 +21,10 @@ BODY_MAX_WORDS = 2500
 REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; the questionnaire (962) is the largest
 # The changelog grows with every release and only /kaizen:update reads it (principal 2026-11-19); split it per minor
 # version when it outgrows this.
-# The standing instructions (984 words) took two lines on references and on closing after a merge (s1).
+# The standing instructions are pasted into every project and grow with what the principal asks of agents. The
+# number is a tripwire, raised when the text needs the room, not a target to trim to. Principal, 2026-12-03:
+# "Word limit: keep organic size, "as big as it needs to be", no hard trimming" "...but of course also not overly
+# verbose, irrelevant, ...".
 REFERENCE_BUDGETS = {"changelog.md": 1500, "standing-instructions.md": 1100}
 
 # Strings that once meant something and now contradict the skills.
@@ -77,7 +80,9 @@ class TestSkills(unittest.TestCase):
         for p in sorted(PLUGIN.glob("references/*.md")):
             with self.subTest(p.name):
                 budget = REFERENCE_BUDGETS.get(p.name, REFERENCE_MAX_WORDS)
-                self.assertLessEqual(len(p.read_text().split()), budget, "reference over budget")
+                self.assertLessEqual(len(p.read_text().split()), budget,
+                                     "reference over budget: raise the budget if the text needs the room, "
+                                     "or trim what is not needed")
 
     def test_text_ids_current(self):  # E16
         import importlib.util
