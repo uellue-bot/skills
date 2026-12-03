@@ -24,8 +24,12 @@ Stops with status 1, prints no link and says why, when:
   - the repository, an owner or a branch holds a character that such a name cannot hold on GitHub or in git,
     or that would add a parameter or change the host (letters, digits, `.`, `_`, `-` and, in a branch, `/`
     are allowed; a branch also follows git's rules for ref names);
-  - the title or the description holds an HTML comment, or a control or format character other than a line
-    break (in the description) or a tab: what the person cannot see in the form, with its line named;
+  - the title or the description holds an HTML comment, or a character the form does not show, with its
+    line named. Only visible characters, space, tab and line feed (in the description) pass: control, format,
+    private-use, unassigned and surrogate characters, line and paragraph separators, spaces other than
+    U+0020, blank-looking letters (U+3164, U+115F, U+1160, U+FFA0, U+2800, U+034F, U+17B4, U+17B5) and
+    variation selectors are refused. So an emoji with a variation selector or a joiner is refused too;
+    write it without;
   - the link is longer than 6000 characters (LIMIT in the script; the length and the limit are named); the
     text is not shortened.
 
@@ -90,6 +94,24 @@ def check_branch(value: str, option: str) -> str:
     return value
 
 
+# Letters and marks that draw nothing: Hangul fillers, braille blank, combining grapheme joiner, Khmer inherent vowels
+BLANK = {0x3164, 0x115F, 0x1160, 0xFFA0, 0x2800, 0x034F, 0x17B4, 0x17B5}
+
+
+def not_shown(ch: str) -> bool:
+    """A character the form does not show, by rule: allowed are visible characters, space, tab and line feed.
+
+    Refused: categories Cc (but tab; the caller splits at line feeds), Cf, Cs, Co, Cn, Zl, Zp, every Zs but U+0020,
+    the blank-looking letters of BLANK and the variation selectors (they can carry hidden bytes), so an emoji with
+    a variation selector or a joiner is refused too.
+    """
+    o, cat = ord(ch), unicodedata.category(ch)
+    if ch in "\t ":
+        return False
+    return (cat[0] == "C" or cat in ("Zl", "Zp", "Zs") or o in BLANK
+            or 0xFE00 <= o <= 0xFE0F or 0xE0100 <= o <= 0xE01EF or 0x180B <= o <= 0x180D)
+
+
 def unseen(text: str, what: str) -> None:
     """Refuse an HTML comment or a character the form does not show; name the line of a description."""
     for n, line in enumerate(text.split("\n"), 1):
@@ -97,9 +119,9 @@ def unseen(text: str, what: str) -> None:
         if "<!--" in line:
             raise Refused(f"{where}: holds an HTML comment (`<!--`), which the form may not show; remove it")
         for ch in line:
-            if ch != "\t" and (unicodedata.category(ch)[0] == "C" or unicodedata.category(ch) in ("Zl", "Zp")):
+            if not_shown(ch):
                 name = unicodedata.name(ch, "no name")
-                raise Refused(f"{where}: holds U+{ord(ch):04X} ({name}), a control or format character the form does not show; remove it")
+                raise Refused(f"{where}: holds U+{ord(ch):04X} ({name}), a character the form does not show; remove it")
 
 
 def read_description(path: str) -> str:
