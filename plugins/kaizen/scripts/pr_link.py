@@ -12,8 +12,9 @@ Prints four lines: the link, then `Repository:`, `Base:` and `Head:` (`OWNER:BRA
 the person can check both sides apart from the link. The link has the form
 `https://github.com/OWNER/REPO/compare/BASE...HEAD_OWNER:HEAD_BRANCH?quick_pull=1&title=...&body=...` and no
 other parameter (GitHub's page also lists labels, assignees, milestone, projects and template; none is used).
-Title and description are percent-encoded as a form field (`+` for a space); a branch name is percent-encoded
-in the path, its `/` is left as it is.
+Title and description are percent-encoded as a form field (`+` for a space). Owner, repository and branch are
+not encoded but validated: they hold only characters that need no encoding in a path (a branch: ASCII letters,
+digits and `. _ - / + @`, kept as they are).
 
 The description begins with the mark of an agent's draft, as a line of its own (MARK in the script:
 `Drafted by an agent; not yet read by a person.`, then an empty line). It counts as present only when it is
@@ -22,8 +23,9 @@ count; then the mark is added once. Line breaks of the file become line feeds. T
 
 Stops with status 1, prints no link and says why, when:
   - the repository, an owner or a branch holds a character that such a name cannot hold on GitHub or in git,
-    or that would add a parameter or change the host (letters, digits, `.`, `_`, `-` and, in a branch, `/`
-    are allowed; a branch also follows git's rules for ref names);
+    or that would add a parameter or change the host (letters, digits, `.`, `_`, `-` are allowed in all of
+    them, and `/`, `+`, `@` in a branch; ASCII only, since a letter of another script can look like an ASCII
+    one; a branch also follows git's rules for ref names, tried with `git check-ref-format --branch`);
   - the title or the description holds an HTML comment, or a character the form does not show, with its
     line named. Only visible characters, space, tab and line feed (in the description) pass: control, format,
     private-use, unassigned and surrogate characters, line and paragraph separators, spaces other than
@@ -44,6 +46,9 @@ Sources, checked 2026-12-03 (read, not recalled):
   - GitHub's page "Comparing commits" (docs.github.com/en/pull-requests/committing-changes-to-your-project/
     viewing-and-comparing-commits/comparing-commits): "Use owner-qualified branch names to compare branches
     across forks", example `octo-org:main`. So the head is `OWNER:BRANCH`.
+  - Requests without a login, 2026-12-03, to the compare page of a sandbox fork's branch `s2/a+b@c`: 200 and
+    the branch named, with `+` and `@` as they are and percent-encoded; 404 for a branch that does not exist.
+    The same for a head on a fork and a branch with `/`. Only the page was seen: the prefilled form needs a login.
 
 Not refused, but noted: after the link and its three lines the script prints a line `Note: description, line
 N: ...` for each line that holds `<details>` (hides text until opened), an image, or a link whose text is a
@@ -72,7 +77,8 @@ MAX_FILE = 1_000_000  # bytes read from the description file; a longer text is o
 
 OWNER = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
 REPO = re.compile(r"[A-Za-z0-9._-]{1,100}")
-BRANCH_CHARS = re.compile(r"[\w./-]+")  # \w: letters and digits of any script, and `_`
+BRANCH_CHARS = re.compile(r"[A-Za-z0-9._/+@-]+")  # ASCII only: a letter of another script can look like an ASCII one
+PATH_SAFE = "/+@"  # kept as they are in the link's path; nothing else of a branch name needs encoding
 
 
 class Refused(Exception):
@@ -92,10 +98,10 @@ def check_repo(value: str, option: str) -> str:
 
 
 def check_branch(value: str, option: str) -> str:
-    bad = (not BRANCH_CHARS.fullmatch(value) or ".." in value or "//" in value or value.startswith(("-", "/"))
+    bad = (not BRANCH_CHARS.fullmatch(value) or value == "@" or ".." in value or "//" in value or value.startswith(("-", "/"))
            or value.endswith(("/", ".")) or any(p.startswith(".") or p.endswith(".lock") for p in value.split("/")))
     if bad:
-        raise Refused(f"{option}: {value!r} is not a branch name this link can carry (letters, digits, `.`, `_`, `-` and `/`; "
+        raise Refused(f"{option}: {value!r} is not a branch name this link can carry (ASCII letters, digits, `.`, `_`, `-`, `/`, `+`, `@`; "
                       "no `..`, `//`, no `.` or `-` at the start, no `.lock` ending, as git's rules for ref names)")
     return value
 
@@ -186,7 +192,7 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
     if body.split("\n", 1)[0] != MARK:
         body = f"{MARK}\n\n{body}" if body else MARK
     head = f"{head_owner}:{head_branch}"
-    link = (f"https://github.com/{owner}/{repo}/compare/{quote(base_branch, safe='/')}...{head_owner}:{quote(head_branch, safe='/')}"
+    link = (f"https://github.com/{owner}/{repo}/compare/{quote(base_branch, safe=PATH_SAFE)}...{head_owner}:{quote(head_branch, safe=PATH_SAFE)}"
             f"?quick_pull=1&title={quote_plus(title, safe='')}&body={quote_plus(body, safe='')}")
     if len(link) > LIMIT:
         raise Refused(f"the link is {len(link)} characters, over the limit of {LIMIT}; shorten the description "

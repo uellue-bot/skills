@@ -258,13 +258,38 @@ class Names(Base):
                 self.parsed(self.run_script(head_branch=b),
                             path=f"/octo-org/octo-repo/compare/main...octo-bot:{b}")
 
-    def test_non_ascii_letters_in_a_branch_are_percent_encoded(self):
-        run = self.run_script(head_branch="straße/müller")
-        self.assertEqual(run.code, 0, run.err)
-        self.assertTrue(run.link.isascii())
-        self.assertEqual(urlsplit(run.link).path,
-                         "/octo-org/octo-repo/compare/main...octo-bot:stra%C3%9Fe/m%C3%BCller")
-        self.assertIn("Head: octo-bot:straße/müller", run.out.splitlines())
+    def test_a_branch_is_ascii_only(self):  # Cyrillic a (U+0430) in `main` looks like the ASCII one
+        for b in ["m" + chr(0x430) + "in", "straße/müller", "日本", "caf" + chr(0xE9), "a" + chr(0xFF21)]:
+            with self.subTest(branch=b):
+                self.refused(self.run_script(head_branch=b), "--head-branch")
+                self.refused(self.run_script(base_branch=b), "--base-branch")
+
+    def test_plus_and_at_are_allowed_and_hash_is_not(self):
+        for b in ["a+b", "a@b", "feature/c++", "user@host/x", "x+y@z/1"]:
+            with self.subTest(branch=b):
+                self.parsed(self.run_script(head_branch=b), path=f"/octo-org/octo-repo/compare/main...octo-bot:{b}")
+        self.refused(self.run_script(head_branch="a#b"), "--head-branch")
+
+    def test_the_allowed_characters_are_what_git_allows_of_these(self):
+        """Each ASCII character in a branch name: accepted by the script only if `git check-ref-format --branch`
+        accepts it, and the accepted ones are exactly letters, digits and . _ - / + @ (`#` is git's, not ours)."""
+        accepted = set()
+        for c in range(0x20, 0x7F):
+            ch = chr(c)
+            name = f"a{ch}b"
+            run = self.run_script(head_branch=name)
+            if run.code == 0:
+                accepted.add(ch)
+                git = subprocess.run(["git", "check-ref-format", "--branch", name], capture_output=True, text=True)
+                self.assertEqual(git.returncode, 0, f"git refuses {name!r} that the script accepts")
+        self.assertEqual(accepted, set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/+@"))
+
+    def test_every_good_branch_is_accepted_by_git_too(self):
+        for b in ["main", "release-1.2", "vm-a/fix_links", "a/b/c", "v1.0.0", "feature.x", "UPPER", "a+b", "a@b"]:
+            with self.subTest(branch=b):
+                git = subprocess.run(["git", "check-ref-format", "--branch", b], capture_output=True, text=True)
+                self.assertEqual(git.returncode, 0)
+                self.assertEqual(self.run_script(head_branch=b).code, 0)
 
     def test_bad_owners(self):
         for o in ["", "octo bot", "a/b", "a:b", "-a", "a-", "a..b", "a@evil.example", "a.b", "a_b", "a?b", "a#b",
