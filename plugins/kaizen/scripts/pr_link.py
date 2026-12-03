@@ -29,7 +29,8 @@ Stops with status 1, prints no link and says why, when:
     private-use, unassigned and surrogate characters, line and paragraph separators, spaces other than
     U+0020, blank-looking letters (U+3164, U+115F, U+1160, U+FFA0, U+2800, U+034F, U+17B4, U+17B5) and
     variation selectors are refused. So an emoji with a variation selector or a joiner is refused too;
-    write it without;
+    write it without. Also refused: a Markdown comment line (`[//]: #`), a title with two spaces in a row
+    and a title over 256 characters;
   - the link is longer than 6000 characters (LIMIT in the script; the length and the limit are named); the
     text is not shortened.
 
@@ -43,6 +44,10 @@ Sources, checked 2026-12-03 (read, not recalled):
   - GitHub's page "Comparing commits" (docs.github.com/en/pull-requests/committing-changes-to-your-project/
     viewing-and-comparing-commits/comparing-commits): "Use owner-qualified branch names to compare branches
     across forks", example `octo-org:main`. So the head is `OWNER:BRANCH`.
+
+Not refused, but noted: after the link and its three lines the script prints a line `Note: description, line
+N: ...` for each line that holds `<details>` (hides text until opened), an image, or a link whose text is a
+URL other than its target, so that the person looks at them in the form.
 
 Not checked, to be tried by a person by clicking a link made by this script: that the form opens for a head
 on a fork written `OWNER:BRANCH`, that it opens for a branch name with a `/`, and how long a link may be.
@@ -62,6 +67,7 @@ if sys.version_info < (3, 10):
 
 LIMIT = 6000  # characters of the whole link
 MARK = "Drafted by an agent; not yet read by a person."  # the mark of an agent's draft, the description's first line
+MAX_TITLE = 256  # characters; the longest title this script lets through (a safeguard, not a figure from GitHub's pages)
 MAX_FILE = 1_000_000  # bytes read from the description file; a longer text is over the limit anyway
 
 OWNER = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
@@ -112,12 +118,33 @@ def not_shown(ch: str) -> bool:
             or 0xFE00 <= o <= 0xFE0F or 0xE0100 <= o <= 0xE01EF or 0x180B <= o <= 0x180D)
 
 
+MD_COMMENT = re.compile(r"\s{0,3}\[//\]:")  # a link reference definition used as a comment
+MD_LINK = re.compile(r"(?<!!)\[(https?://[^\]\s]+)\]\(\s*<?([^)\s>]+)")  # [text](target) whose text is a URL
+HTML_LINK = re.compile(r"<a\s[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>\s*(https?://[^<\s]+)\s*</a>", re.I)
+
+
+def notes(description: str) -> list[str]:
+    """What shows differently from how it reads, or hides text until opened: not refused, noted for the person."""
+    out = []
+    for n, line in enumerate(description.split("\n"), 1):
+        if re.search(r"<details[\s>]", line, re.I):
+            out.append(f"Note: description, line {n}: holds <details>, which hides text until opened; open it in the form")
+        if re.search(r"!\[[^\]]*\]\(|<img[\s>]", line, re.I):
+            out.append(f"Note: description, line {n}: holds an image, which the form may not show; look at it")
+        if any(m.group(1) != m.group(2) for m in MD_LINK.finditer(line)) or \
+                any(m.group(1) != m.group(2) for m in HTML_LINK.finditer(line)):
+            out.append(f"Note: description, line {n}: holds a link whose text is a URL other than its target; check the target")
+    return out
+
+
 def unseen(text: str, what: str) -> None:
     """Refuse an HTML comment or a character the form does not show; name the line of a description."""
     for n, line in enumerate(text.split("\n"), 1):
         where = f"{what}, line {n}" if what == "description" else what
         if "<!--" in line:
             raise Refused(f"{where}: holds an HTML comment (`<!--`), which the form may not show; remove it")
+        if MD_COMMENT.match(line):
+            raise Refused(f"{where}: holds a Markdown comment (`[//]: #`), which the form may not show; remove it")
         for ch in line:
             if not_shown(ch):
                 name = unicodedata.name(ch, "no name")
@@ -138,8 +165,8 @@ def read_description(path: str) -> str:
         raise Refused(f"description file {path!r}: not UTF-8 text") from None
 
 
-def build(base: str, base_branch: str, head_owner: str, head_branch: str, title: str, description: str) -> tuple[str, str]:
-    """The link and the head as `OWNER:BRANCH`; raises Refused."""
+def build(base: str, base_branch: str, head_owner: str, head_branch: str, title: str, description: str) -> tuple[str, str, list[str]]:
+    """The link, the head as `OWNER:BRANCH` and the notes for the person; raises Refused."""
     owner, sep, repo = base.partition("/")
     if not sep:
         raise Refused(f"--base: {base!r} is not OWNER/REPO")
@@ -149,6 +176,10 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
     head_branch = check_branch(head_branch, "--head-branch")
     if "\n" in title:
         raise Refused("title: holds a line break; a title is one line")
+    if len(title) > MAX_TITLE:
+        raise Refused(f"title: {len(title)} characters, over the limit of {MAX_TITLE}; shorten it")
+    if "  " in title:
+        raise Refused("title: holds two or more spaces in a row, which the form shows as one; use one")
     unseen(title, "title")
     unseen(description, "description")
     body = description.rstrip()
@@ -160,7 +191,7 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
     if len(link) > LIMIT:
         raise Refused(f"the link is {len(link)} characters, over the limit of {LIMIT}; shorten the description "
                       "(the script does not) or hand it over another way")
-    return link, head
+    return link, head, notes(description)
 
 
 def main(argv=None) -> int:
@@ -174,11 +205,11 @@ def main(argv=None) -> int:
     p.add_argument("--description-file", required=True, metavar="FILE", help="UTF-8 text of the description (the mark is added)")
     a = p.parse_args(argv)
     try:
-        link, head = build(a.base, a.base_branch, a.head_owner, a.head_branch, a.title, read_description(a.description_file))
+        link, head, noted = build(a.base, a.base_branch, a.head_owner, a.head_branch, a.title, read_description(a.description_file))
     except Refused as e:
         print(f"pr_link.py: no link: {e}", file=sys.stderr)
         return 1
-    print(f"{link}\nRepository: {a.base}\nBase: {a.base_branch}\nHead: {head}")
+    print("\n".join([link, f"Repository: {a.base}", f"Base: {a.base_branch}", f"Head: {head}", *noted]))
     return 0
 
 

@@ -159,6 +159,53 @@ class HandOver(Base):
             self.assertEqual([ln for ln in run.out.splitlines() if want in ln.split()].__len__(), 1)
 
 
+class Notes(Base):
+    """What hides text only once the pull request exists is not refused; the person is told to look."""
+
+    def notes(self, body):
+        run = self.run_script(body=body)
+        self.parsed(run)  # the link is still printed and still the first line
+        lines = run.out.splitlines()
+        self.assertEqual(lines[1:4], ["Repository: octo-org/octo-repo", "Base: main", "Head: octo-bot:fix-links"])
+        return lines[4:]
+
+    def test_plain_text_has_no_note(self):
+        self.assertEqual(self.notes("Text with [a link](https://example.org/) and https://example.org/x"), [])
+
+    def test_details_is_noted_with_its_line(self):
+        for body in ("Text\n<details>\nhidden\n</details>", "Text\n<DETAILS open>\nx"):
+            with self.subTest(body=body):
+                notes = self.notes(body)
+                self.assertEqual(len(notes), 1)
+                self.assertRegex(notes[0], r"^Note: .*line 2.*<details>")
+
+    def test_an_image_is_noted(self):
+        for body in ("![shot](https://example.org/a.png)", "x\n<img src=\"https://example.org/a.png\">"):
+            with self.subTest(body=body):
+                notes = self.notes(body)
+                self.assertEqual(len(notes), 1)
+                self.assertRegex(notes[0], r"^Note: .*image")
+
+    def test_a_link_whose_text_is_another_url_than_its_target_is_noted(self):
+        for body in ("[https://good.example/](https://evil.example/)",
+                     "<a href=\"https://evil.example/\">https://good.example/</a>"):
+            with self.subTest(body=body):
+                notes = self.notes(body)
+                self.assertEqual(len(notes), 1)
+                self.assertRegex(notes[0], r"^Note: .*line 1.*link")
+
+    def test_a_link_whose_text_is_its_target_is_not_noted(self):
+        self.assertEqual(self.notes("[https://example.org/](https://example.org/)"), [])
+
+    def test_several_notes_each_on_a_line_of_its_own(self):
+        notes = self.notes("<details>\n![x](https://example.org/a.png)\n[https://a.example/](https://b.example/)")
+        self.assertEqual(len(notes), 3)
+        self.assertTrue(all(n.startswith("Note: ") for n in notes))
+
+    def test_a_note_does_not_stop_the_link(self):
+        self.assertEqual(self.run_script(body="<details>").code, 0)
+
+
 class Length(Base):
     def test_a_long_description_prints_no_link(self):  # assumed: long description
         run = self.run_script(body="x" * 7000)
@@ -256,6 +303,23 @@ class HiddenText(Base):
 
     def test_an_html_comment_over_several_lines(self):
         self.refused(self.run_script(body="<!--\nhidden\n-->"), "line 1", "description")
+
+    def test_a_markdown_comment_in_the_description(self):  # [//]: # (...) is not shown once the pull request exists
+        for line in ["[//]: # (hidden)", "[//]: #(hidden)", "  [//]: # \"hidden\"", "[//]: <> (hidden)"]:
+            with self.subTest(line=line):
+                self.refused(self.run_script(body=f"Text\n\n{line}\nMore"), "line 3", "description", "comment")
+
+    def test_a_markdown_comment_in_the_title(self):
+        self.refused(self.run_script(title="[//]: # (x)"), "title")
+
+    def test_a_title_with_runs_of_spaces(self):
+        self.refused(self.run_script(title="a  b"), "title", "space")
+        self.refused(self.run_script(title="a   b"), "title", "space")
+        self.parsed(self.run_script(title="a b c"))
+
+    def test_a_title_over_256_characters(self):
+        self.parsed(self.run_script(title="x" * 256))
+        self.refused(self.run_script(title="x" * 257), "title", "256")
 
     def test_an_html_comment_in_the_title(self):
         self.refused(self.run_script(title="A <!-- x --> title"), "title")
