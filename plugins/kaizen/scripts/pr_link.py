@@ -15,8 +15,10 @@ other parameter (GitHub's page also lists labels, assignees, milestone, projects
 Title and description are percent-encoded as a form field (`+` for a space); a branch name is percent-encoded
 in the path, its `/` is left as it is.
 
-The description ends with the mark of an agent's draft, once (MARK in the script; the line
-`🤖 Generated with [Claude Code](https://claude.com/claude-code)`): added when the file does not end with it. Line breaks of the file become line feeds. The file is read as UTF-8.
+The description begins with the mark of an agent's draft, as a line of its own (MARK in the script:
+`Drafted by an agent; not yet read by a person.`, then an empty line). It counts as present only when it is
+exactly the first line of the file, so a copy at the end, in a code block or in a link's title does not
+count; then the mark is added once. Line breaks of the file become line feeds. The file is read as UTF-8.
 
 Stops with status 1, prints no link and says why, when:
   - the repository, an owner or a branch holds a character that such a name cannot hold on GitHub or in git,
@@ -55,7 +57,7 @@ if sys.version_info < (3, 10):
     sys.exit(f"{Path(sys.argv[0]).name} needs Python 3.10 or newer; this is {sys.version.split()[0]}")
 
 LIMIT = 6000  # characters of the whole link
-MARK = "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)"  # the mark of an agent's draft
+MARK = "Drafted by an agent; not yet read by a person."  # the mark of an agent's draft, the description's first line
 MAX_FILE = 1_000_000  # bytes read from the description file; a longer text is over the limit anyway
 
 OWNER = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
@@ -128,8 +130,8 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
     unseen(title, "title")
     unseen(description, "description")
     body = description.rstrip()
-    if not body.endswith(MARK):
-        body = f"{body}\n\n{MARK}" if body else MARK
+    if body.split("\n", 1)[0] != MARK:
+        body = f"{MARK}\n\n{body}" if body else MARK
     head = f"{head_owner}:{head_branch}"
     link = (f"https://github.com/{owner}/{repo}/compare/{quote(base_branch, safe='/')}...{head_owner}:{quote(head_branch, safe='/')}"
             f"?quick_pull=1&title={quote_plus(title, safe='')}&body={quote_plus(body, safe='')}")

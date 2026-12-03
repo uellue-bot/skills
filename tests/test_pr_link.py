@@ -16,7 +16,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "plugins" / "kaizen" / "scripts" / "pr_link.py"
-MARK = "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)"
+MARK = "Drafted by an agent; not yet read by a person."
 LIMIT = 6000
 
 BASE = "octo-org/octo-repo"
@@ -69,12 +69,12 @@ class Encoding(Base):
         q = self.parsed(self.run_script("Fix a & b", body))
         self.assertEqual(q["quick_pull"], "1")
         self.assertEqual(q["title"], "Fix a & b")
-        self.assertEqual(q["body"], body + "\n\n" + MARK)
+        self.assertEqual(q["body"], MARK + "\n\n" + body)
 
     def test_text_that_looks_like_a_parameter_in_the_description(self):  # assumed: text that looks like a parameter
         body = "&assignees=octocat\n&base=evil\n?template=x.md\n#frag\n%26labels%3Dbug"
         q = self.parsed(self.run_script("T", body))
-        self.assertEqual(q["body"], body + "\n\n" + MARK)
+        self.assertEqual(q["body"], MARK + "\n\n" + body)
 
     def test_hostile_titles_stay_in_the_title(self):
         for title in ["title=x&base=main", "&base=evil/repo...evil:x", "quick_pull=0", "#fragment", "?a=b",
@@ -86,7 +86,7 @@ class Encoding(Base):
 
     def test_line_breaks_of_a_windows_file_become_line_feeds(self):
         q = self.parsed(self.run_script(raw=b"one\r\ntwo\r\n"))
-        self.assertEqual(q["body"], "one\ntwo\n\n" + MARK)
+        self.assertEqual(q["body"], MARK + "\n\none\ntwo")
 
     def test_non_ascii_text_is_encoded_as_utf8_and_the_link_is_ascii(self):
         run = self.run_script("Größe", "日本語")
@@ -103,23 +103,30 @@ class Encoding(Base):
 class Mark(Base):
     def test_a_description_without_the_mark_gets_it(self):  # assumed: description without the mark
         q = self.parsed(self.run_script(body="Text"))
-        self.assertTrue(q["body"].endswith("\n\n" + MARK))
-        self.assertEqual(q["body"].count(MARK), 1)
+        self.assertEqual(q["body"], MARK + "\n\nText")
 
-    def test_a_description_that_carries_it_holds_it_once(self):  # assumed: description that already carries it
-        for body in ("Text\n\n" + MARK, "Text\n\n" + MARK + "\n", "Text\n\n" + MARK + "\n\n\n"):
+    def test_a_description_that_begins_with_it_holds_it_once(self):  # assumed: description that already carries it
+        for body in (MARK + "\n\nText", MARK + "\n\nText\n", MARK + "\n\nText\n\n\n"):
             with self.subTest(body=body):
                 q = self.parsed(self.run_script(body=body))
                 self.assertEqual(q["body"].count(MARK), 1)
-                self.assertEqual(q["body"], "Text\n\n" + MARK)
+                self.assertEqual(q["body"], MARK + "\n\nText")
 
     def test_an_empty_description_is_the_mark(self):
         q = self.parsed(self.run_script(body=""))
         self.assertEqual(q["body"], MARK)
 
-    def test_the_mark_in_the_middle_does_not_count(self):
-        q = self.parsed(self.run_script(body=MARK + "\nmore text"))
-        self.assertEqual(q["body"].count(MARK), 2)
+    def test_the_mark_counts_only_as_exactly_the_first_line(self):
+        for body in ("Text\n\n" + MARK,  # as a suffix
+                     "```\n" + MARK + "\n```\nText",  # inside a code block
+                     "[x](https://example.org/ \"" + MARK + "\")",  # in a link's title
+                     MARK + " and more",  # first line longer
+                     "Note: " + MARK,  # first line prefixed
+                     "\n" + MARK + "\nText"):  # not the first line
+            with self.subTest(body=body):
+                q = self.parsed(self.run_script(body=body))
+                self.assertTrue(q["body"].startswith(MARK + "\n\n"))
+                self.assertEqual(q["body"], MARK + "\n\n" + body.rstrip())
 
 
 class HandOver(Base):
@@ -250,7 +257,7 @@ class HiddenText(Base):
 
     def test_a_tab_and_line_breaks_are_fine(self):
         q = self.parsed(self.run_script(body="a\tb\n\nc"))
-        self.assertEqual(q["body"], "a\tb\n\nc\n\n" + MARK)
+        self.assertEqual(q["body"], MARK + "\n\na\tb\n\nc")
 
     def test_a_line_break_in_the_title(self):
         self.refused(self.run_script(title="one\ntwo"), "title")
