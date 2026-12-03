@@ -38,6 +38,12 @@ CASES = [
     ("Two trailers\n\nLedger: 311\nLedger: 310", ["ledger row 310 cites issue 13"]),
     ("Tissue\n\nLedger: 321", []),
     ("Spaces\n\nfixes  #7\n\nLedger: 311", ["'fixes #7' closes the issue"]),
+    # a reference that names its tracker (owner/repo#n): same verdicts as the short form
+    ("Onboarding\n\nRefs octo-org/octo-repo#13\n\nLedger: 310", []),
+    ("Onboarding\n\nCloses octo-org/octo-repo#13\n\nLedger: 310", ["'Closes octo-org/octo-repo#13' closes the issue"]),
+    ("Links\n\nRefs octo-org/octo-repo#13\n\nLedger: 311", []),
+    ("Onboarding\n\nRefs octo-org/octo-repo#131\n\nLedger: 310", ["ledger row 310 cites issue 13"]),
+    ("Onboarding, which fixes octo-org/octo.repo_2#13.\n\nLedger: 310", ["'fixes octo-org/octo.repo_2#13' closes the issue"]),
 ]
 
 
