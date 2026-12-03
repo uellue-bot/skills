@@ -178,6 +178,10 @@ _Avoid_: code review (unqualified), second opinion
 The moment work passes to someone else: a merge request, a release, a tool given to colleagues; the skills plan the hallway test and the debrief around it.
 _Avoid_: delivery, drop
 
+**Ready link**:
+One link, built by `scripts/pr_link.py`, that opens GitHub's pull request form on the principal's repository from a branch of the agent's fork, with the agent's title and description filled in and marked as an agent's draft; opening it creates nothing, the principal reads the form and creates.
+_Avoid_: prefilled link, PR link
+
 **Output tokens**:
 The unit in which an agent's work is counted against a plan or budget; the skills state cost in minutes first, output tokens in brackets.
 _Avoid_: tokens (unqualified, since input tokens are counted differently)

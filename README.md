@@ -81,6 +81,21 @@ Where to archive is our recommendation; OpenSpec says only "archive when done". 
 
 The plugin's own stakeholders, requirements, testing plan and kaizen ledger are in `design/`.
 
+### The ready link
+
+When an agent has a branch on its fork and the principal opens the pull request on their own repository, the agent hands over one link instead of asking the principal to find the branch, pick the base and write the text. `plugins/kaizen/scripts/pr_link.py` builds it (Python 3.10 or newer, standard library only; `--help` says the rest):
+
+```text
+python3 plugins/kaizen/scripts/pr_link.py --base octo-org/octo-repo --base-branch main \
+    --head-owner octo-bot --head-branch link-script --title "Add the link script" --description-file description.md
+```
+
+It prints the link and, on lines of their own, `Repository:`, `Base:` and `Head:` as plain text. The agent posts the link as a Markdown link, with those three lines beside it, where the principal reads it (for example on the fork's draft pull request). The principal clicks, reads the form with the title and description filled in, and presses "Create pull request" or not; opening the link creates nothing. The description ends with the mark of an agent's draft (`🤖 Generated with [Claude Code](https://claude.com/claude-code)`), so that a text the principal posts shows who drafted it.
+
+The script prints no link and exits with status 1 when a name would add a parameter to the link or change its host, when the title or description holds an HTML comment or a character the form does not show, or when the link is longer than 6000 characters (it does not shorten the text). The branch must exist on the fork; the form does not open for a branch that is not pushed.
+
+Checked 2026-12-03 against GitHub's pages "Using query parameters to create a pull request" and "Comparing commits": the head on a fork is written `OWNER:BRANCH`, and `title` and `body` take `+` for a space. Not yet tried by a person: the form for a head on a fork, for a branch name with a `/`, and the length a link may have (6000 is a lean from an unauthenticated probe on 2026-12-02).
+
 ## Working with agents: lessons learned
 
 From debriefs of real sessions (a crawler, a dev-VM tool, a Nextcloud upgrade, autumn 2026). The skills above codify most of the process; this keeps what does not map to a skill yet. Two parts: what you do, and what you paste for the agent.
