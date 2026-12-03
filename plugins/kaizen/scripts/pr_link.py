@@ -31,9 +31,11 @@ Stops with status 1, prints no link and says why, when:
   - the title or the description holds an HTML comment, or a character the form does not show, with its
     line named. Only visible characters, space, tab and line feed (in the description) pass: control, format,
     private-use, unassigned and surrogate characters, line and paragraph separators, spaces other than
-    U+0020, blank-looking letters (U+3164, U+115F, U+1160, U+FFA0, U+2800, U+034F, U+17B4, U+17B5) and
-    variation selectors are refused. So an emoji with a variation selector or a joiner is refused too;
-    write it without. Also refused: a Markdown comment line (`[//]: #`), a title with a tab or two
+    U+0020, blank-looking letters and fillers (U+3164, U+115F, U+1160, U+FFA0, U+2800, U+034F, U+17B4,
+    U+17B5, U+16FE4, U+1D159, U+FFFC, U+1DA9B) and variation selectors (U+FE00 to U+FE0F, U+180B to U+180F,
+    U+E0100 to U+E01EF) are refused. So an emoji with a variation selector or a joiner is refused too; write
+    it without. Characters that are visible but look like others (full-width letters, Cyrillic a) are not
+    "not shown" and pass in a title and a description; the form shows them as they are. Also refused: a Markdown comment line (`[//]: #`), a title with a tab or two
     spaces in a row, and a title over 256 characters;
   - the link is longer than 6000 characters (LIMIT in the script; the length and the limit are named); the
     text is not shortened.
@@ -111,7 +113,8 @@ def check_branch(value: str, option: str) -> str:
 
 
 # Letters and marks that draw nothing: Hangul fillers, braille blank, combining grapheme joiner, Khmer inherent vowels
-BLANK = {0x3164, 0x115F, 0x1160, 0xFFA0, 0x2800, 0x034F, 0x17B4, 0x17B5}
+BLANK = {0x3164, 0x115F, 0x1160, 0xFFA0, 0x2800, 0x034F, 0x17B4, 0x17B5,
+         0x16FE4, 0x1D159, 0xFFFC, 0x1DA9B}  # also: Khitan filler, null notehead, object replacement, SignWriting fill
 
 
 def not_shown(ch: str) -> bool:
@@ -125,7 +128,7 @@ def not_shown(ch: str) -> bool:
     if ch in "\t ":
         return False
     return (cat[0] == "C" or cat in ("Zl", "Zp", "Zs") or o in BLANK
-            or 0xFE00 <= o <= 0xFE0F or 0xE0100 <= o <= 0xE01EF or 0x180B <= o <= 0x180D)
+            or 0xFE00 <= o <= 0xFE0F or 0xE0100 <= o <= 0xE01EF or 0x180B <= o <= 0x180F)
 
 
 MD_COMMENT = re.compile(r"\s{0,3}\[//\]:")  # a link reference definition used as a comment

@@ -392,7 +392,8 @@ class HiddenText(Base):
         "Zs other than space": [0x00A0, 0x1680, 0x2000, 0x2003, 0x200A, 0x202F, 0x205F, 0x3000],
         "blank-looking letters": [0x3164, 0x115F, 0x1160, 0xFFA0, 0x2800, 0x17B4, 0x17B5],
         "combining grapheme joiner": [0x034F],
-        "variation selectors": [0xFE00, 0xFE0F, 0xE0100, 0xE01EF, 0x180B, 0x180D],
+        "other fillers that draw nothing": [0x16FE4, 0x1D159, 0xFFFC, 0x1DA9B],  # Khitan filler, null notehead, object replacement, SignWriting fill
+        "variation selectors": [0xFE00, 0xFE0F, 0xE0100, 0xE01EF, 0x180B, 0x180D, 0x180F],
     }
 
     def test_unseen_characters_in_the_description_name_the_line(self):
