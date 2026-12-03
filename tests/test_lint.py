@@ -21,7 +21,8 @@ BODY_MAX_WORDS = 2500
 REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; the questionnaire (962) is the largest
 # The changelog grows with every release and only /kaizen:update reads it (principal 2026-11-19); split it per minor
 # version when it outgrows this.
-REFERENCE_BUDGETS = {"changelog.md": 1500}
+# The standing instructions (984 words) took two lines on references and on closing after a merge (s1).
+REFERENCE_BUDGETS = {"changelog.md": 1500, "standing-instructions.md": 1100}
 
 # Strings that once meant something and now contradict the skills.
 STALE = {
