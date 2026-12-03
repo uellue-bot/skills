@@ -185,29 +185,50 @@ class Notes(Base):
         self.assertEqual(self.notes("Text with [a link](https://example.org/) and https://example.org/x"), [])
 
     def test_details_is_noted_with_its_line(self):
-        for body in ("Text\n<details>\nhidden\n</details>", "Text\n<DETAILS open>\nx"):
+        # the line counts the text as the form shows it: the mark and its empty line come first
+        for body in ("Text\n<details>\nhidden\n</details>", "Text\n<DETAILS open>\nx", "Text\n<details\nopen>\nx",
+                     "Text\n<details"):
             with self.subTest(body=body):
                 notes = self.notes(body)
                 self.assertEqual(len(notes), 1)
-                self.assertRegex(notes[0], r"^Note: .*line 2.*<details>")
+                self.assertRegex(notes[0], r"^Note: .*line 4.*<details>")
+
+    def test_the_line_of_a_note_in_a_description_that_carries_the_mark(self):
+        notes = self.notes(MARK + "\n\nText\n<details>")
+        self.assertRegex(notes[0], r"line 4")
 
     def test_an_image_is_noted(self):
-        for body in ("![shot](https://example.org/a.png)", "x\n<img src=\"https://example.org/a.png\">"):
+        for body in ("![shot](https://example.org/a.png)", "x\n<img src=\"https://example.org/a.png\">",
+                     "<img\nsrc=\"https://example.org/a.png\">", "![shot][r]\n\n[r]: https://example.org/a.png",
+                     "![shot]\n\n[shot]: https://example.org/a.png", "![shot] (https://example.org/a.png)"):
             with self.subTest(body=body):
                 notes = self.notes(body)
-                self.assertEqual(len(notes), 1)
+                self.assertEqual(len(notes), 1, notes)
                 self.assertRegex(notes[0], r"^Note: .*image")
 
     def test_a_link_whose_text_is_another_url_than_its_target_is_noted(self):
         for body in ("[https://good.example/](https://evil.example/)",
-                     "<a href=\"https://evil.example/\">https://good.example/</a>"):
+                     "<a href=\"https://evil.example/\">https://good.example/</a>",
+                     "[https://good.example/ ](https://evil.example/)",  # a trailing space in the text
+                     "[good.example](https://evil.example/)",  # no scheme
+                     "[www.good.example/x](https://evil.example/)",
+                     "<a href=https://evil.example/>https://good.example/</a>",  # unquoted href
+                     "<a\nhref='https://evil.example/'\n>good.example</a>",  # broken over lines
+                     "[https://good.example/][r]\n\n[r]: https://evil.example/",  # reference style
+                     "[https://good.example/][]\n\n[https://good.example/]: https://evil.example/",
+                     "[https://good.example/]\n\n[https://good.example/]: https://evil.example/",
+                     "[https://good.example/](<https://evil.example/> \"title\")"):
             with self.subTest(body=body):
                 notes = self.notes(body)
-                self.assertEqual(len(notes), 1)
-                self.assertRegex(notes[0], r"^Note: .*line 1.*link")
+                self.assertEqual(len(notes), 1, notes)
+                self.assertRegex(notes[0], r"^Note: .*line 3.*link")
 
     def test_a_link_whose_text_is_its_target_is_not_noted(self):
-        self.assertEqual(self.notes("[https://example.org/](https://example.org/)"), [])
+        for body in ("[https://example.org/](https://example.org/)", "[example.org](https://example.org/)",
+                     "[www.example.org](https://example.org)", "[click here](https://example.org/)",
+                     "<a href=\"https://example.org/\">example.org</a>", "[a]\n\n[a]: https://example.org/"):
+            with self.subTest(body=body):
+                self.assertEqual(self.notes(body), [])
 
     def test_several_notes_each_on_a_line_of_its_own(self):
         notes = self.notes("<details>\n![x](https://example.org/a.png)\n[https://a.example/](https://b.example/)")
@@ -353,9 +374,16 @@ class HiddenText(Base):
         self.refused(self.run_script(body="<!--\nhidden\n-->"), "line 1", "description")
 
     def test_a_markdown_comment_in_the_description(self):  # [//]: # (...) is not shown once the pull request exists
-        for line in ["[//]: # (hidden)", "[//]: #(hidden)", "  [//]: # \"hidden\"", "[//]: <> (hidden)"]:
+        for line in ["[//]: # (hidden)", "[//]: #(hidden)", "  [//]: # \"hidden\"", "[//]: <> (hidden)",
+                     "[comment]: # (hidden)", "[x]: <> (hidden)", "> [//]: #", ">> [//]: # (a)", "- [//]: # (x)",
+                     "[x]: #", "[x]:", "[x]: <#> 'hidden'"]:  # every link reference definition without a target
             with self.subTest(line=line):
                 self.refused(self.run_script(body=f"Text\n\n{line}\nMore"), "line 3", "description", "comment")
+
+    def test_a_link_reference_definition_with_a_target_is_not_a_comment(self):
+        for line in ["[x]: https://example.org/", "[x]: #section", "[^1]: A footnote.", "[x]: <https://example.org/> 'T'"]:
+            with self.subTest(line=line):
+                self.parsed(self.run_script(body=f"Text [x]\n\n{line}\n"))
 
     def test_a_markdown_comment_in_the_title(self):
         self.refused(self.run_script(title="[//]: # (x)"), "title")

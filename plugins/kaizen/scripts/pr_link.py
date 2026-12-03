@@ -35,8 +35,10 @@ Stops with status 1, prints no link and says why, when:
     U+17B5, U+16FE4, U+1D159, U+FFFC, U+1DA9B) and variation selectors (U+FE00 to U+FE0F, U+180B to U+180F,
     U+E0100 to U+E01EF) are refused. So an emoji with a variation selector or a joiner is refused too; write
     it without. Characters that are visible but look like others (full-width letters, Cyrillic a) are not
-    "not shown" and pass in a title and a description; the form shows them as they are. Also refused: a Markdown comment line (`[//]: #`), a title with a tab or two
-    spaces in a row, and a title over 256 characters;
+    "not shown" and pass in a title and a description; the form shows them as they are.
+    Also refused: a Markdown comment, which is any link reference definition with `#` or nothing as its
+    target (`[//]: # (x)`, `[x]: <>`, also after `>` or a list marker); a title with a tab or two spaces in a
+    row; a title over 256 characters;
   - the link is longer than 6000 characters (LIMIT in the script; the length and the limit are named); the
     text is not shortened.
 
@@ -56,7 +58,9 @@ Sources, checked 2026-12-03 (read, not recalled):
 
 Not refused, but noted: after the link and its three lines the script prints a line `Note: description, line
 N: ...` for each line that holds `<details>` (hides text until opened), an image, or a link whose text is a
-URL other than its target, so that the person looks at them in the form.
+URL or domain other than its target (inline, reference style or HTML, a tag may be broken over lines), so that
+the person looks at them in the form. N counts the text as the form shows it, with the mark and its empty line
+in front; the refusals above name the lines of the file.
 
 Not checked, to be tried by a person by clicking a link made by this script: that the form opens for a head
 on a fork written `OWNER:BRANCH`, that it opens for a branch name with a `/`, and how long a link may be.
@@ -131,23 +135,53 @@ def not_shown(ch: str) -> bool:
             or 0xFE00 <= o <= 0xFE0F or 0xE0100 <= o <= 0xE01EF or 0x180B <= o <= 0x180F)
 
 
-MD_COMMENT = re.compile(r"\s{0,3}\[//\]:")  # a link reference definition used as a comment
-MD_LINK = re.compile(r"(?<!!)\[(https?://[^\]\s]+)\]\(\s*<?([^)\s>]+)")  # [text](target) whose text is a URL
-HTML_LINK = re.compile(r"<a\s[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>\s*(https?://[^<\s]+)\s*</a>", re.I)
+# A link reference definition without a target (`[//]: #`, `[x]: <>`, `[x]:`) is a comment: Markdown does not show it.
+# Block quote and list markers may stand before it.
+MD_COMMENT = re.compile(r"[ \t]{0,3}(?:(?:>|[-*+])[ \t]*)*\[[^\]]+\]:[ \t]*(?:<>|<#>|#(?=[\s\"'(]|$)|$)")
+DEFINITION = re.compile(r"^[ \t]{0,3}\[([^\]\n]+)\]:[ \t]*<?([^\s>]*)", re.M)  # [label]: target
+MD_LINK = re.compile(r"(?<!!)\[([^\]\n]+)\](?:\(\s*<?([^)\s>]*)|\[([^\]\n]*)\])?")  # inline, reference or shortcut
+HTML_LINK = re.compile(r"<a\b[^>]*?\bhref\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"']+))[^>]*>(.*?)</a\s*>", re.I | re.S)
+URL_LIKE = re.compile(r"(?:https?://|www\.)\S+|[\w-]+(?:\.[\w-]+)+(?:/\S*)?", re.I)  # a URL or a domain, as link text
 
 
-def notes(description: str) -> list[str]:
-    """What shows differently from how it reads, or hides text until opened: not refused, noted for the person."""
-    out = []
-    for n, line in enumerate(description.split("\n"), 1):
-        if re.search(r"<details[\s>]", line, re.I):
-            out.append(f"Note: description, line {n}: holds <details>, which hides text until opened; open it in the form")
-        if re.search(r"!\[[^\]]*\]\(|<img[\s>]", line, re.I):
-            out.append(f"Note: description, line {n}: holds an image, which the form may not show; look at it")
-        if any(m.group(1) != m.group(2) for m in MD_LINK.finditer(line)) or \
-                any(m.group(1) != m.group(2) for m in HTML_LINK.finditer(line)):
-            out.append(f"Note: description, line {n}: holds a link whose text is a URL other than its target; check the target")
-    return out
+def site(url: str) -> str:
+    return re.sub(r"^(?:https?://)?(?:www\.)?", "", url.strip(), flags=re.I).rstrip("/").lower()
+
+
+def notes(body: str) -> list[str]:
+    """What shows differently from how it reads, or hides text until opened: not refused, noted for the person.
+
+    `body` is the description as the form will show it, with the mark in front; a note's line counts that text.
+    Patterns see the whole text, so a tag broken over lines and the reference style are found too.
+    """
+    found: dict[tuple[int, int], str] = {}
+
+    def add(pos: int, rank: int, what: str) -> None:
+        found[(body.count("\n", 0, pos) + 1, rank)] = what
+
+    for m in re.finditer(r"<details(?=[\s>/]|$)", body, re.I):
+        add(m.start(), 0, "holds <details>, which hides text until opened; open it in the form")
+    for m in re.finditer(r"!\[[^\]\n]*\]|<img(?=[\s>/]|$)", body, re.I):
+        add(m.start(), 1, "holds an image, which the form may not show; look at it")
+    defs = {m.group(1).strip().lower(): m.group(2) for m in DEFINITION.finditer(body)}
+    for m in MD_LINK.finditer(body):
+        text, inline, label = m.group(1), m.group(2), m.group(3)
+        if inline is not None:
+            target = inline
+        elif label is not None:
+            target = defs.get((label or text).strip().lower())
+        elif body[m.end():m.end() + 1] != ":":  # not the definition itself
+            target = defs.get(text.strip().lower())
+        else:
+            target = None
+        if target and URL_LIKE.fullmatch(text.strip()) and site(text) != site(target):
+            add(m.start(), 2, "holds a link whose text is a URL other than its target; check the target")
+    for m in HTML_LINK.finditer(body):
+        target = m.group(1) or m.group(2) or m.group(3) or ""
+        text = re.sub(r"<[^>]*>", "", m.group(4)).strip()
+        if URL_LIKE.fullmatch(text) and site(text) != site(target):
+            add(m.start(), 2, "holds a link whose text is a URL other than its target; check the target")
+    return [f"Note: description, line {line}: {what}" for (line, _), what in sorted(found.items())]
 
 
 def unseen(text: str, what: str) -> None:
@@ -157,7 +191,7 @@ def unseen(text: str, what: str) -> None:
         if "<!--" in line:
             raise Refused(f"{where}: holds an HTML comment (`<!--`), which the form may not show; remove it")
         if MD_COMMENT.match(line):
-            raise Refused(f"{where}: holds a Markdown comment (`[//]: #`), which the form may not show; remove it")
+            raise Refused(f"{where}: holds a Markdown comment (a link reference definition without a target), which the form may not show; remove it")
         for ch in line:
             if not_shown(ch):
                 name = unicodedata.name(ch, "no name")
@@ -208,7 +242,7 @@ def build(base: str, base_branch: str, head_owner: str, head_branch: str, title:
     if len(link) > LIMIT:
         raise Refused(f"the link is {len(link)} characters, over the limit of {LIMIT}; shorten the description "
                       "(the script does not) or hand it over another way")
-    return link, head, notes(description)
+    return link, head, notes(body)
 
 
 def main(argv=None) -> int:
