@@ -3,8 +3,9 @@
 Names are invented (octo-org, octo-bot). The title, the description and the branch names are written by an
 agent and reach a URL that a person clicks, so every test that prints a link parses it again and holds it to
 the same shape: https, github.com, the one path of the compare page, no fragment, exactly the three
-parameters quick_pull, title and body. Scenarios: openspec/changes/s2-ready-link/specs/ready-link/spec.md of
-Werkstatt's repository.
+parameters quick_pull, title and body. Characters that cannot be seen are written as code points through
+cp(), so that this file shows what it tests (a literal one would be invisible here). Scenarios:
+openspec/changes/s2-ready-link/specs/ready-link/spec.md of Werkstatt's repository.
 """
 
 import subprocess
@@ -20,6 +21,14 @@ MARK = "Drafted by an agent; not yet read by a person."
 LIMIT = 6000
 
 BASE = "octo-org/octo-repo"
+
+
+def cp(*codes: int) -> str:
+    """The characters with these code points."""
+    return "".join(map(chr, codes))
+
+
+ZWSP, RLO = cp(0x200B), cp(0x202E)  # zero width space; right-to-left override
 
 
 class Run:
@@ -79,10 +88,16 @@ class Encoding(Base):
     def test_hostile_titles_stay_in_the_title(self):
         for title in ["title=x&base=main", "&base=evil/repo...evil:x", "quick_pull=0", "#fragment", "?a=b",
                       "%26base%3Dx", "../../evil", "a&b#c?d=e+f%20g", "https://evil.example/", "@evil",
-                      "Ünïcode ✓ 日本語", "x" * 200, "a b  c"]:
+                      "Ünïcode ✓ 日本語", "x" * 200, "a b c"]:
             with self.subTest(title=title):
                 q = self.parsed(self.run_script(title))
                 self.assertEqual(q["title"], title)
+
+    def test_a_space_in_the_title_is_a_plus_in_the_link(self):  # quote_plus, not quote: GitHub's page says `+`
+        run = self.run_script("a b")
+        self.parsed(run)
+        self.assertIn("&title=a+b&", run.link)
+        self.assertNotIn("%20", run.link)
 
     def test_line_breaks_of_a_windows_file_become_line_feeds(self):
         q = self.parsed(self.run_script(raw=b"one\r\ntwo\r\n"))
@@ -171,7 +186,7 @@ class Names(Base):
     BAD_BRANCHES = ["main?template=x.md", "fix&labels=bug", "a#b", "a%26b", "a b", "a:b", "a..b", "..", ".", "...",
                     "-x", "/x", "x/", "a//b", "x.lock", "a.lock/b", "a@{b", "@", "a\nb", "a\\b", "a'b", 'a"b',
                     "a<b", "a>b", "a|b", "a~b", "a^b", "a*b", "a[b", "a\x7fb", "a/.b", ".hidden", "x.", "",
-                    "ä​b", "a‮b", "a=b", "a;b", "a+b", "a,b", "a$b", "a`b", "main...evil:x"]
+                    "ä" + ZWSP + "b", "a" + RLO + "b", "a=b", "a;b", "a,b", "a$b", "a`b", "main...evil:x"]
 
     def test_a_base_branch_with_a_parameter_of_its_own(self):  # assumed: base with a parameter of its own
         self.refused(self.run_script(base_branch="main?template=x.md"), "--base-branch")
@@ -246,14 +261,49 @@ class HiddenText(Base):
         self.refused(self.run_script(title="A <!-- x --> title"), "title")
 
     def test_a_zero_width_character_in_the_title(self):  # assumed: zero-width character
-        self.refused(self.run_script(title="A​title"), "title", "U+200B")
+        self.refused(self.run_script(title="A" + ZWSP + "title"), "title", "U+200B")
+
+    # Every class of character the form does not show, as code points with their names.
+    UNSEEN = {
+        "Cc control": [0x00, 0x07, 0x0B, 0x0C, 0x1B, 0x7F, 0x85, 0x0D],  # NUL, BEL, VT, FF, ESC, DEL, NEL, CR
+        "Cf format": [0x200B, 0x200C, 0x200D, 0x200E, 0x200F,  # zero width space, non-joiner, joiner, LRM, RLM
+                      0x2060, 0x2064, 0xFEFF, 0x00AD, 0x061C, 0x180E,  # word joiner, invisible plus, BOM, soft hyphen, ALM
+                      0x202A, 0x202D, 0x202E, 0x2066, 0x2069, 0x206F, 0xFFF9,  # bidirectional controls, annotation anchor
+                      0xE0001, 0xE0041, 0xE007F],  # tag characters
+        "Co private use": [0xE000, 0xF0000],
+        "Cn unassigned": [0x0378, 0x10FFFF],
+        "Zl, Zp separators": [0x2028, 0x2029],
+        "Zs other than space": [0x00A0, 0x1680, 0x2000, 0x2003, 0x200A, 0x202F, 0x205F, 0x3000],
+        "blank-looking letters": [0x3164, 0x115F, 0x1160, 0xFFA0, 0x2800, 0x17B4, 0x17B5],
+        "combining grapheme joiner": [0x034F],
+        "variation selectors": [0xFE00, 0xFE0F, 0xE0100, 0xE01EF, 0x180B, 0x180D],
+    }
 
     def test_unseen_characters_in_the_description_name_the_line(self):
-        for ch in ["​", "‍", "⁠", "﻿", "‮", "⁦", "\x00", "\x07", "\x1b", "\x7f",
-                   "\u0085", " ", " ", "", "\r"]:
-            with self.subTest(char=hex(ord(ch))):
-                run = self.run_script(body=f"one\ntwo{ch}two\nthree")
-                self.refused(run, "line 2", "description")
+        for cls, codes in self.UNSEEN.items():
+            for c in codes:
+                with self.subTest(cls=cls, char=f"U+{c:04X}"):
+                    run = self.run_script(body=f"one\ntwo{chr(c)}two\nthree")
+                    self.refused(run, "line 2", "description", f"U+{c:04X}")
+
+    def test_unseen_characters_in_the_title(self):
+        for cls, codes in self.UNSEEN.items():
+            for c in codes:
+                if c == 0:
+                    continue  # a command line cannot hold NUL
+                with self.subTest(cls=cls, char=f"U+{c:04X}"):
+                    self.refused(self.run_script(title=f"A{chr(c)}B"), "title", f"U+{c:04X}")
+
+    def test_a_lone_surrogate_from_a_title_that_is_not_utf8(self):  # Cs
+        self.refused(self.run_script(title="A" + chr(0xDCFF) + "B"), "title")
+
+    def test_visible_text_and_ordinary_white_space_are_kept(self):
+        for text in ["plain words", "tab\there", "café", "e" + chr(0x301) + " (combining accent)", "日本語",
+                     chr(0x1F916) + " robot", "a·b", "quote “x”", "dash – x", "äöü"]:
+            with self.subTest(text=text):
+                q = self.parsed(self.run_script(title=text, body=text + "\nmore"))
+                self.assertEqual(q["title"], text)
+                self.assertEqual(q["body"], MARK + "\n\n" + text + "\nmore")
 
     def test_a_tab_and_line_breaks_are_fine(self):
         q = self.parsed(self.run_script(body="a\tb\n\nc"))
