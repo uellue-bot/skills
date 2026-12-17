@@ -25,3 +25,7 @@ Claude Code has a plugin evaluation command (`claude plugin eval`: eval suites p
 ## What is not tested this way
 
 Whether a skill helps a real project: that is the debrief's job, through the ledger's skill-friction lines and the "used, by hand, missed" table.
+
+## Planned field tests
+
+- **Benefits argumentation** (ledger 335): after the `benefits` skill is merged, the full argumentation on devvm's README and on this repository's README, with the principal grading the drafts; the eval cases in `plugins/kaizen/evals/benefits/` cover only the checks one prompt decides (E102 to E106).

@@ -92,6 +92,14 @@ _Avoid_: scenario (unqualified), spec scenario
 The short record of what was decided for a change: interface, decisions with who decided, must / should / won't with a size budget, blocking questions.
 _Avoid_: change record, spec, design doc, ADR
 
+**Benefits argumentation**:
+A product or a change matched against its stakeholders' desires and fears, item by item, to find the arguments a text for people carries and to write it matter-of-fact and true (the `benefits` skill): the full argumentation for a README, documentation or a pitch (inventory, blind statements, blind ratings, blind drafts, fact checks), a single pass for a pull request description, issue text or release notes.
+_Avoid_: marketing text, value proposition (for the whole method), sales pitch
+
+**Pressure point**:
+A benefit statement that independent raters found compelling, relevant and true for a stakeholder, which a text strikes so that the reader draws the conclusion.
+_Avoid_: selling point, hook, key message
+
 **Need note**:
 The first five lines of a decision record: whose need, what the request names, the need behind it; on the small path it is written first and the record grows around it.
 _Avoid_: problem statement, intro
