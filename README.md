@@ -2,13 +2,13 @@
 
 This is where I keep and share how I work with AI coding agents, as a Claude Code plugin marketplace. It holds one plugin, **kaizen** (Toyota's word for improving the processes themselves): skills along the life of a piece of work, and a block of standing instructions for the agent.
 
-An agent writes more code than the person leading it will read, so the plugin judges a tool by what it does. Its hallway test gives the tool to a fresh agent that may read the requirements and the user documentation and nothing else: no source, no tests, no history. Each bug it reports is checked against the code before the person sees it, so the person reads a list of findings instead of trying the tool by hand. On a dev-VM tool, one such test found 12 verified defects in 14 minutes, for about 46 k sub-agent output tokens (2026-11-03, `design/requirements.md`). A report shows the command and its output, and says "clean" only from the command the commit or CI runs. The skills are text and are judged the same way: in the first comparison for the walk-through (2026-11-07), every run with the plugin scored 1.00, and the two cases that call for the skill scored 0.33 without it (`plugins/kaizen/evals/README.md`).
+An agent writes more code than the person leading it will read, so the plugin judges a tool by what it does. Its hallway test gives the tool to a fresh agent that may read the requirements and the user documentation and nothing else: no source, no tests, no history. Each bug it reports is checked against the code before it is accepted, so the person reads a list of findings instead of trying the tool by hand. On a dev-VM tool, one such test found 12 verified defects in 14 minutes, for about 46 k sub-agent output tokens (2026-11-03, `design/requirements.md`). A report shows the command and its output, and says "clean" only from the command the commit or CI runs. The skills are text and are judged the same way: in the first comparison for the walk-through (2026-11-07), every run with the plugin scored 1.00, and the two cases that call for the skill scored 0.33 without it (`plugins/kaizen/evals/README.md`).
 
 The decisions stay with the person. A request phrased as a question gets a verdict and the strongest argument against before anything happens. Before a long stretch without check-ins, the agent gives the estimated cost and agrees a ceiling (default $20 at list price). On a shared machine, the field test writes down what the tool may touch, how a run stops and what must not happen before any runbook exists, and the agent only reads there until the person allows commands, one at a time. The rules for questions, reports and ceilings are standing instructions; the block is [below](#what-you-paste-for-the-agent).
 
 Issues, pull requests and hand-over notes open with a short part for people (what is wrong or decided, what to do, one example) and keep versions, commits and commands in a second part for agents, marked as reviewed by a person or not. The recipient reads the first lines and can pass the rest to their own agent.
 
-`/kaizen:debrief` looks at how the person and the agents worked together over a stretch, and its proposals change the process for the next one. The skills and the standing instructions are revised from such debriefs.
+`/kaizen:debrief` looks at how the person and the agents worked together over a stretch, and its proposals, once the person approves them, change the process for the next one. The skills and the standing instructions are revised from such debriefs.
 
 ## Install
 
@@ -27,7 +27,7 @@ Or inside a session: `/plugin marketplace add uellue/skills`, then `/plugin inst
 
 In a project that has never used the plugin, this is the first rollout. It finds what the project already has (its instruction file, design documents, issue tracker, test command, review habits). It proposes the standing instructions as one section of the existing instruction file, with the overlaps named, and fits the plugin's records beside the project's own. Everything goes on a branch, and it asks before each change.
 
-**Keeping up to date.** Turn on auto-update for the `uellue` marketplace under `/plugin` → Marketplaces. After an update, the first kaizen skill you run in a project says once, when the project's records are from an older version, that `/kaizen:update` shows what changed and brings the project up to date. `/kaizen:sync` keeps the project and its upstream in step: it reads the issue tracker, routes the notes dropped during work, and lists what waits to go out. Both start only when you type them, by design: asking in words ("let's sync") does not start them, since one changes the project's instructions and the other talks to its upstream.
+**Keeping up to date.** Turn on auto-update for the `uellue` marketplace under `/plugin` → Marketplaces. After an update, the first kaizen skill you run in a project says once, when the project's records are from an older version, that `/kaizen:update` shows what changed and brings the project up to date: it merges the standing instructions line by line, keeps the project's adaptations and works on a branch. `/kaizen:sync` keeps the project and its upstream in step: it reads the issue tracker, routes the notes dropped during work, and lists what waits to go out; it posts nothing without the person's yes. Both start only when you type them, by design: asking in words ("let's sync") does not start them, since one changes the project's instructions and the other talks to its upstream.
 
 **Recommended companions.** The plugin works without them; the plugin's author uses both: Matt Pocock's `domain-modeling` keeps the project's glossary, and OpenSpec keeps its specifications. The playbook says when each helps, and installs neither unasked. Install them as their own pages describe:
 
@@ -44,27 +44,27 @@ In a Claude Code session in your project, along the life of a piece of work:
 /kaizen:walkthrough   how it would go for one of its users, step by step: the questions and examples nobody wrote down
 /kaizen:hallway-test  a tool that already works, before others use it: a fresh first user tries it
 /kaizen:field-test    you try it for real, on real data or a real machine, while the agent follows along
-/kaizen:debrief       after a stretch of work: how it went (it lists the sessions and asks before reading)
+/kaizen:debrief       after a stretch of work: how it went (before reading several sessions, it lists them with the cost and asks)
 /kaizen:benefits      a README or pull request description: why readers should care, checked against the code
 ```
 
-`/kaizen:playbook` is the entry when it is not clear which step comes next. `/kaizen:hallway-test` states its cost and waits for your yes before it starts: in behaviour mode on a small tool it takes about 45 k output tokens, on a short README about 15 k. The words the skills use are explained in [Words you will see](plugins/kaizen/references/words.md).
+`/kaizen:playbook` is the entry when it is not clear which step comes next. `/kaizen:hallway-test` states its cost and waits for your yes before it starts: a behaviour test of a small command-line tool took 14 minutes (46 k output tokens, Sonnet), a short README two to three minutes (10 k to 15 k, Opus). The words the skills use are explained in [Words you will see](plugins/kaizen/references/words.md).
 
 ## Plugins
 
-One plugin, **kaizen**: skills along the life of a project, one for its updates, one to keep it in step with its upstream, and the standing instructions. The skills share documents in the project's `design/` directory (`stakeholders.md`, `requirements.md`, `walkthroughs/`, `examples.md`, `changes/`, `hallway/`, `kaizen.md`), which the playbook creates only after asking. Each skill ends with one line in the project's ledger (`design/kaizen.md`) on what in it did not fit, so that rough edges show at the next debrief.
+One plugin, **kaizen**: skills along the life of a project, one for its updates, one to keep it in step with its upstream, and the standing instructions. The skills share documents in the project's `design/` directory (`stakeholders.md`, `requirements.md`, `walkthroughs/`, `examples.md`, `changes/`, `hallway/`, `field-tests/`, `research/`, `feedback.md`, `kaizen.md`), which the playbook creates only after asking. Each skill ends with one line in the project's ledger (`design/kaizen.md`) on what in it did not fit (`/kaizen:benefits` after a full argumentation, or when something did not fit), so that rough edges show at the next debrief.
 
 ### `/kaizen:playbook`
 
 Says which moment a session is in (stakeholders, requirements, walk-throughs, the project's own specification method, build, hallway test, debrief), which skill fits, which shared documents are missing and which skill writes them. It proposes; the person decides.
 
 - **The process is sized to the change.** A small option in a script gets the small path: a five-line need note, one or two personas, one walk-through as a step table, the examples, the decision record, the hallway test. A tool that already exists gets its hallway test first.
-- **What the work reaches is asked first.** For a real thing the tool could damage (an instrument, irreplaceable data, a live site), the playbook asks who owns it and whether a stand-in exists, and the step that reaches the real thing stays blocked until its owner answers.
+- **What the work reaches is asked first.** For a real thing the tool could damage (an instrument, irreplaceable data, a live site), the playbook asks who owns it and whether a stand-in exists; while an answer is unknown, the step that reaches the real thing stays blocked until its owner answers.
 - **The decision record** is one short file per change in `design/changes/`: the need, the interface, each decision with who decided, must/should/won't and the blocking questions. A change picked up again weeks later starts from that file, not from a chat history.
 
 ### `/kaizen:requirements`
 
-Interviews the person who needs a solution, in short rounds of the questions that are currently unblocked, each with a lean, and writes a demand and requirements specification along a demand and requirements form written at ER-C (not an institute requirement). What the record already answers (instruction files, issues, git history) is drafted first, so the person corrects instead of repeating. Every item is marked answered, record, assumed, unknown or deferred, and a hand-over check lists everything still unconfirmed. Need before solution, numbers as numbers, prior art before "nothing exists". For safety limits and for who owns the system the software acts on, the agent gives no lean. Section 1.4 writes the project's stakeholder record.
+Interviews the person who needs a solution, in short rounds of the questions that are currently unblocked, each with a lean, and writes a demand and requirements specification along a demand and requirements form written at ER-C (not an institute requirement). What the record already answers (instruction files, issues, git history) is drafted first, so the person corrects instead of repeating. Every item is marked answered, record, assumed, unknown or deferred, and a hand-over check lists everything still unconfirmed. Need before solution, numbers as numbers, prior art before "nothing exists". For safety limits and for who owns the system the software acts on, the agent gives no lean. The interview also writes the project's stakeholder record, from which the walk-through and the hallway test take their personas.
 
 The skill also reconstructs the requirements of a tool that grew from playing around, from its history and transcripts, and checks an existing document for what it skips. One requirements document, written in 87 minutes, served as the specification of the next session, which cited it while working and wrote measured results back (2026-11-04, `design/requirements.md`).
 
@@ -74,7 +74,7 @@ Puts on the shoes of a stakeholder and walks through a process step by step, aga
 
 ### `/kaizen:hallway-test`
 
-The fresh sub-agent (with no requirements yet, it sees the README alone) builds test cases, writes its expectations to a file before running, asks questions and reports bugs, surprises and gaps. Its modes:
+The fresh sub-agent (with no requirements yet, it sees the user documentation and the command's help alone) builds test cases, writes its expectations to a file before running, asks questions and reports bugs, surprises and gaps. Its modes:
 
 - **behaviour**: inputs built, an expectation written for each, the tool run and compared;
 - **by eye**, through a bundled xterm screenshot driver (needs xvfb, xterm, xdotool, imagemagick), which catches output that scrolled off, wrapping and pagers;
@@ -82,16 +82,16 @@ The fresh sub-agent (with no requirements yet, it sees the README alone) builds 
 - **hint-following**: an impatient user who only skims the README for commands and then follows the program's hints, where every break of that chain is a finding;
 - **documents**: a README followed from a clean checkout, or an agent instruction file evaluated with a key written before the run and a grader who does not know which version it grades.
 
-Data the tool works on are copied into a scratch directory; the originals are made read-only and compared by checksum afterwards, and where no other copy is known, one is made first. A tool can then be tried on real data while its writes reach only the copy. The record in `design/hallway/` names for each defect what would have caught it.
+Data the tool works on are copied into a scratch directory; the originals are made read-only and compared by checksum afterwards, and where no other copy is known, one is made first. A tool can then be tried on real data: the originals stay unchanged, and the checksums show it. The record in `design/hallway/` names for each defect what would have caught it.
 
 ### `/kaizen:field-test`
 
-A person tries the tool for real (real data, a real machine, an issue from real use) while the agent follows along, and they talk about it as it happens. The run is then graded and its findings filed by layer.
+A person tries the tool for real (real data, a real machine, an issue from real use) while the agent follows along, and they talk about it as it happens. The skill starts with the frame (what is under test, who takes part, where it runs, one real session or repeated runs) and a walk-through of the setting; afterwards the run is graded and its findings filed by layer.
 
 - **Safety limits come before any runbook.** On a shared machine they also say how much load the tool may put on others and who agreed.
 - **Channels are checked before the run.** Each way data travels (a view of the terminal, logs, a forwarded port, a folder) is tested with a harmless probe and the result shown, so that it does not first fail during the one real run.
 - **The runbook is plain commands**, one per line with a comment, gone through together before anything runs; not a script handed over as "run this".
-- **Evidence stays private.** `record.sh` records what the terminal shows and its timing, not the keystrokes, into the run's private folder, and the person looks through it before anything leaves.
+- **Evidence stays private.** `record.sh` (needs util-linux `script`, so Linux) records what the terminal shows and its timing, not the keystrokes, into the run's private folder, and the person looks through it before anything leaves.
 
 ### `/kaizen:benefits`
 
@@ -103,21 +103,13 @@ Debriefs a session, a stretch of work or several sessions at once on how the col
 
 The report is private (`.claude/debriefs/`). Only what is actionable goes into the repository's ledger (`design/kaizen.md` by default, committed; the skill asks whether the repository is or may become public, and the ledger then holds no details of other projects). What the person said about working with the plugin, liked or not, goes into `design/feedback.md`, cleaned; the verbatim words stay private. Nothing is applied to instructions, memory or hooks before the person approves. Saying "note for the debrief" during work writes the note into the ledger at once.
 
-Scripts: `transcript.py` (locate, render, export sessions wherever the harness or a checkout keeps them) and `usage.py`, which counts once per API message since a debrief across seven sessions found its own instrument over-counting tokens 2 to 5 times (`design/requirements.md`).
-
-### `/kaizen:update`
-
-After the plugin was updated, brings a project up to date: what changed for projects since the version its records are from (`references/changelog.md`), the standing instructions merged line by line with the project's adaptations kept, new settings such as the issue tracker asked once, everything the project chose on purpose named and kept until the person confirms, on a branch, ending with the version applied. Only the person starts it.
-
-### `/kaizen:sync`
-
-Brings the project and its upstream in step: fetch and read the issue tracker, mark ledger rows whose issues closed, route the notes dropped into the ledger (an issue, a comment, a ledger row, or the bin), list what waits to go out (unpushed commits, drafts the person asked for) and where the person's answer is needed, each posted only on their yes. The agent helps through `git` and `gh`, shows and explains every command, and runs one itself only where the person authorised it. Only the person starts it.
+Scripts: `transcript.py` locates, renders and exports sessions wherever the harness or a checkout keeps them; `usage.py` counts the tokens, once per API message.
 
 ### The standing instructions
 
 Rules for the project's `CLAUDE.md` or `AGENTS.md`, which hold in every session, also where no skill runs; the block is [below](#what-you-paste-for-the-agent). What some of its lines are for:
 
-- **Numbers and leans.** Every question keeps one number across messages and comes with the agent's lean, its preferred answer, so that "yes" accepts it and a round is answered in one line, by number. A sketch of the form (not recorded output):
+- **Numbers and leans.** Every item and question keeps one number across messages; that much is a standing instruction. In their interview rounds the skills add the agent's lean to each question, its preferred answer, so that "yes" accepts it and a round can be answered in one line, by number; where the answer has to come from an owner, they give none. A sketch of the form (not recorded output):
 
   ```text
   - **4** Does the tool write into the input folder, or only next to it? Lean: only next to it.
@@ -149,26 +141,20 @@ When the agent commits, the plugin looks at the new commit and tells the agent, 
 - a closing keyword (`Closes #<n>` or `Closes <owner>/<repo>#<n>`, `Fixes`, `Resolves`), which closes the issue on merge: the agent should use it only after the person confirmed;
 - a `Ledger:` line that git does not read as a trailer.
 
-It needs `python3` and stays silent without it. It looks only at a commit made by the command that just ran, in the session's working directory, and not when the command as a whole failed. It remembers the last commit it looked at in the repository's git directory (`info/kaizen-commit-checked`). Claude Code's `/hooks` lists it; disabling the plugin turns it off.
+It needs `python3` and stays silent without it. It looks only at a commit made by the command that just ran, in the session's working directory. Claude Code's `/hooks` lists it; disabling the plugin turns it off.
 
 ### The ready link
 
-When an agent has a branch on its fork and the principal opens the pull request on their own repository, the agent hands over one link instead of asking the principal to find the branch, pick the base and write the text. `pr_link.py` in the plugin's `scripts/` folder builds it (Python 3.10 or newer, standard library only; `--help` says the rest). An agent runs it as `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pr_link.py`, as the plugin's skills run their scripts; the form below, relative to the root of this repository, is for developing the plugin:
+When an agent has a branch on its fork and the principal opens the pull request on their own repository, `pr_link.py` in the plugin's `scripts/` folder builds one link to GitHub's pull request form with the base, the branch, the title and the description filled in, so that the principal does not have to find the branch, pick the base and write the text. Opening the link creates nothing: the principal reads the form and presses "Create pull request" or not. The description begins with the mark of an agent's draft (`Drafted by an agent; not yet read by a person.`). The script refuses what the form would not show, such as a comment or an invisible character in the title or description, and prints a `Note:` line for what the principal should look at in the form; `--help` lists every refusal and what each check rests on. No skill runs the script: an agent runs it as `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pr_link.py` when the project's instructions or the person ask for the link. From the root of this repository:
 
 ```text
 python3 plugins/kaizen/scripts/pr_link.py --base octo-org/octo-repo --base-branch main \
     --head-owner octo-bot --head-branch link-script --title "Add the link script" --description-file description.md
 ```
 
-It prints the link and, on lines of their own, `Repository:` (`OWNER/REPO`), `Base:` (`OWNER/REPO:BRANCH`) and `Head:` (`OWNER:BRANCH`) as plain text. The agent posts the link as a Markdown link, with those three lines beside it, where the principal reads it (for example on the fork's draft pull request). The principal clicks, reads the form with the title and description filled in, and presses "Create pull request" or not; opening the link creates nothing. The description begins with the mark of an agent's draft as a line of its own (`Drafted by an agent; not yet read by a person.`), so that a text the principal posts says that no person has read it.
-
-The link carries text from an agent into a form a person submits, so the script refuses what the form would not show. It prints no link and exits with status 1 when a name would add a parameter to the link or change its host, when the title or description holds an HTML or Markdown comment or a character the form does not show (so an emoji with a variation selector or a joiner is refused), or when the link is longer than 6000 characters. For a line that holds `<details>`, an image or a link whose text is a URL or domain other than the address it leads to, the script prints a `Note:` line under the link, for the principal to look at in the form. The branch must exist on the fork; the form does not open for a branch that is not pushed. `--help` lists every refusal.
-
-Checked 2026-12-03 against GitHub's pages "Using query parameters to create a pull request" and "Comparing commits"; `--help` names what each says and the requests made without a login. Names are checked, not encoded. Not yet tried by a person: the form for a head on a fork, for a branch name with a `/`, and the length a link may have (6000 is a lean from an unauthenticated probe on 2026-12-02).
-
 ## Working alongside OpenSpec and Matt Pocock's skills
 
-[Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT) are a complete lifecycle of their own; several complement this plugin: `/mattpocock-skills:grill-me` (or `/mattpocock-skills:grill-with-docs` in a repository) when there is no clear idea yet, leading into `/kaizen:requirements`; `/mattpocock-skills:domain-modeling` for a glossary; `/mattpocock-skills:to-questionnaire` for questions to a stakeholder who is not in the room; `/mattpocock-skills:retro` for the agent's environment beside `/kaizen:debrief`; `/mattpocock-skills:handoff` before logging off. These are the names when installed as their Claude Code plugin; skills copied into `.claude/skills/` drop the prefix (`/grill-me`). [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT) fits the specification step between the kaizen skills before and after it. The playbook checks which of the two are present, maps their steps onto its lifecycle and says what to know before installing them.
+[Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT) and [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT) complement this plugin: the first before and beside its steps, the second at the specification step. The playbook checks which of the two are present, maps their steps onto its lifecycle and says what to know before installing them. The names below are those of Matt Pocock's skills installed as their Claude Code plugin (`/mattpocock-skills:grill-me`); skills copied into `.claude/skills/` drop the prefix (`/grill-me`).
 
 The two flows, in short (details and the full mapping: `/kaizen:playbook`):
 
@@ -198,7 +184,7 @@ The plugin's own stakeholders, requirements, testing plan and kaizen ledger are 
 
 ## Working with agents: lessons learned
 
-From debriefs of real sessions (a crawler, a dev-VM tool, a Nextcloud upgrade, autumn 2026). The skills above codify most of the process; this keeps what does not map to a skill yet. Two parts: what you do, and what you paste for the agent. Neither needs the plugin installed, so the block also serves agents that do not load plugins.
+From debriefs of real sessions (a crawler, a dev-VM tool, a Nextcloud upgrade, autumn 2026). The skills above codify most of the process; this keeps what does not map to a skill yet. Two parts: what you do, and what you paste for the agent.
 
 ### What you do
 
@@ -291,7 +277,7 @@ Each skill checks its text id when it starts, so a session that still runs an ol
 
 ## Developing the plugin: tests cost money
 
-Whether a change to a skill's text changes what an agent does shows only in a run. The eval suites in `plugins/kaizen/evals/` are run by `claude plugin eval`; each case is a prompt, a fixture and graders, and it can run with the plugin and without it, which shows what the text adds to what Claude does anyway. In the comparison of 2026-11-07, the cases that scored 0.33 without the plugin walked at once without asking for the persona, or wrote no walk-through file and no examples. The maintainer reads such scores instead of rerunning a skill by hand. Not every case holds as well: the field test's runbook format passed 1 of 3 runs at the acceptance of 2026-11-10 and 0 of 3 on 2026-11-11; after a change to the skill's text it passed in a single run (2026-11-12), which the evals README records as evidence, not as a rate.
+Whether a change to a skill's text changes what an agent does shows only in a run. The eval suites in `plugins/kaizen/evals/` are run by `claude plugin eval`; each case is a prompt, a fixture and graders, and it can run with the plugin and without it, which shows what the text adds to what Claude does anyway. In the comparison of 2026-11-07, the cases that scored 0.33 without the plugin walked at once without asking for the persona, or wrote no walk-through file and no examples. The maintainer reads such scores instead of rerunning a skill by hand. Not every case holds as well: at the acceptance of 2026-11-10, two walk-through cases passed 2 of 3 runs with the plugin, and the field test's runbook format failed repeated runs until the skill's text was changed (`plugins/kaizen/evals/README.md`).
 
 Every eval case, self-test and hallway test is a full Claude session, and its judges are more; that draws on the plan's usage. In one long stretch on 2026-11-10, 325 eval runs cost about $97 at list price and hit the session limit, which held up other work. This seems to be a general issue of plugin development: behaviour can only be tested by running it, and an agent left to iterate on its own will rerun tests generously. What helps here: agree a budget before a long stretch (the standing instructions above), run the evals through `plugins/kaizen/evals/run.py`, which refuses a run that could pass three quarters of the budget, and keep the full, repeated runs for the final acceptance test.
 
@@ -308,9 +294,10 @@ The plugin borrows, with thanks:
 
 - the two-hat interview and the "simulated stakeholders are lower confidence" rule of the walk-through, from Feature Forge (jeffallan) and melodic-software's requirements-elicitation skills;
 - the CLI usability checklist of the hallway test, adapted from the MIT-licensed cli-ux-tester skill by Alister Lewis-Bowen;
+- the interview in rounds of the requirements skill, after Matt Pocock's MIT-licensed `grilling` skill;
 - the wording review (`references/wording-review.md`, also a line of the standing instructions), by Alex Clausen (sk1p);
 - the structure of the debrief, adapted from the MIT-licensed `debrief` skill by Wavez and the `retrospective` plugin by florianbuetow;
-- for the benefits argumentation: the Value Proposition Canvas (Osterwalder), features–advantages–benefits, message testing and Google's guidance on excessive claims; the desires are a list the plugin's author prepared for marketing material;
+- for the benefits argumentation: the Value Proposition Canvas (Osterwalder), features–advantages–benefits, message testing, Google's guidance on excessive claims and the `readme-benefit-writer` skill (mohitagw15856/pm-claude-skills); the desires are a list the plugin's author prepared for marketing material;
 - the demand and requirements form behind the requirements interview and the walk-through's questionnaire, written at ER-C by the plugin's author.
 
 ## Licence
