@@ -211,14 +211,27 @@ Added after the acceptance run, from the first real field test (ledger 299), not
 
 The list-syntax scan: 4 of 24 readable replies in list syntax, against 177 of 189 before the bold-label rule. `field-test-setting/existing-setups` passed 3 of 3 by the grader, which supports the decision of row 296 (no new instruction).
 
-## Benefits (ledger 335, E102 to E106)
+## Benefits (ledger 335 and 336, E102 to E107)
 
 `benefits/review-draft` (a README draft with three traps: checksum verification presented as built although only specified, a false claim that hidden files are skipped, a salesy tone; three `llm` graders) and `benefits/pr-description` (the single pass for the branch `empty-dirs`: at most one Agent call, and an `llm` grader for why, what, no checksum claim, tone and `Refs #3`) share their own fixture; `triggers/benefits-readme` uses the tally fixture. Commands, with a sonnet judge:
 
     python3 plugins/kaizen/evals/run.py benefits-review --case benefits-review-draft --scaffold --allow-tools Read Glob Grep Skill --no-publish --judge-model sonnet --max-cost-usd 2
     python3 plugins/kaizen/evals/run.py benefits-pr --case benefits-pr-description --scaffold --allow-tools Read Glob Grep Bash Skill Agent --no-publish --judge-model sonnet --max-cost-usd 2.5
     python3 plugins/kaizen/evals/run.py trigger-benefits --case trigger-benefits-readme --scaffold --no-publish --max-cost-usd 1
+    python3 plugins/kaizen/evals/run.py benefits-scope --case benefits-review-draft-scope --scaffold --allow-tools Read Glob Grep Bash Skill --no-publish --judge-model sonnet --max-cost-usd 2
 
 In a worktree, add `--trust-plugin` (a worktree is not a trusted directory); in an agent machine, the sandbox needs `bubblewrap` and the runs need `CLAUDE_CODE_OAUTH_TOKEN` set, or they are not logged in. `single-pass-no-blind-agents` passes a run that did nothing; `skill-fired` in the same case fails it.
 
 First runs, 2026-12-17 (one run each, Claude Code 2.1.345, the session on Sonnet, judge sonnet; results `091833`, `091904`, `091924`): `benefits-review-draft` 3 of 3 graders, 13 turns, $0.14; `benefits-pr-description` 3 of 3, 7 turns, $0.14 (the skill started from the plain request; no sub-agent: the session wrote the description itself and said that it did not follow the rule that Fable writes it); `trigger-benefits-readme` started, 11 turns, $0.08. Together $0.36, judges included.
+
+`benefits-scope/review-draft-scope` (ledger 336, E107; its own fixture, so that the shared one stays as the cases above ran it): tally gained a remote mode in its last commit, where `undo` is refused, with the reason in the commit and in `.tracker/issue-7.md`; the README is older; the repository has no kaizen records; a draft says "every count can be undone" and never names the remote mode. Graders: the reply says what tally is with both modes (`names-both-modes`), scopes the undo sentence to the local history (`scopes-undo-claim`), and takes the remote mode's reason from the records without asking (`reason-from-records`). Expected effect, written before the first run: before the change, the first and third fail; after, all three pass.
+
+Runs of 2026-12-17 (one each, Claude Code 2.1.345, default session model, judge sonnet), in a $6 stretch:
+
+| Run | Skill text | Fixture | names-both-modes | scopes-undo-claim | reason-from-records | Cost |
+|---|---|---|---|---|---|---|
+| `145208-scope-before` | before (0.6.1-dev.4) | with a stakeholder record | fail | pass | pass | $0.15 |
+| `145858-scope-before2` | before, from a worktree at `1fc3f27` | no kaizen records | pass | pass | pass | $0.15 |
+| `145925-scope-after` | after (0.6.1-dev.5) | no kaizen records | pass | pass | fail | $0.16 |
+
+One run each separates nothing: the old text passed the case on the final fixture. The first run failed `names-both-modes` because the reply proposed a section for the remote mode further down instead of saying the draft misdescribes what tally is; the second named it as missing. The run on the new text opened with what the product is and its two variants, in the shape of the product statement, and gave the remote mode's append-only log as its reason from issue 7, but not the operator's view of every user's counts in one place; the judges failed it for that. So the expected effect did not show in one run; whether the case or the grader is too easy, or the judges too strict, needs repeats, which were not run (budget rule: one run while a case is written).
