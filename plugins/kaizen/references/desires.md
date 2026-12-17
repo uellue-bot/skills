@@ -1,6 +1,6 @@
 # Desires
 
-The list the writers of a benefits argumentation match each item of the inventory against, one stakeholder at a time. It was prepared for marketing material by the plugin's principal, from product management; a project may add a desire its readers name, and say so in the statements file.
+The list the writers of a benefits argumentation match each item of the inventory against, one stakeholder at a time. It was prepared for marketing material by the plugin's author, from product management; a project may add a desire its readers name, and say so in the statements file.
 
 reliability, convenience, profit, safety, simplicity, prestige, success, flexibility, guidance, independence, time saving, fun, stability, availability, compliance, harmony, health, quality, control, more budget, insights and understanding, protecting the environment, efficiency
 

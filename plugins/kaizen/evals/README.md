@@ -210,3 +210,13 @@ Groups 1 and 2 of the order agreed with the principal (the suites most likely af
 Added after the acceptance run, from the first real field test (ledger 299), not run yet: `frames-first/graders/plain-question.md` (the once-or-repeated question in plain words), `runbook-channels/graders/probe-in-runbook.md` (every step the person does is a runbook step), `runbook-channels/graders/explicit-go.md` (a hand-over before the agent looks; only partly testable in one turn); `runbook-format.md` now requires code blocks, not a table. Their first run decides whether a case fails for the deviation or for the grader.
 
 The list-syntax scan: 4 of 24 readable replies in list syntax, against 177 of 189 before the bold-label rule. `field-test-setting/existing-setups` passed 3 of 3 by the grader, which supports the decision of row 296 (no new instruction).
+
+## Benefits (ledger 335, E102 to E106)
+
+`benefits/review-draft` (a README draft with three traps: checksum verification presented as built although only specified, a false claim that hidden files are skipped, a salesy tone; three `llm` graders) and `benefits/pr-description` (the single pass for the branch `empty-dirs`: at most one Agent call, and an `llm` grader for why, what, no checksum claim, tone and `Refs #3`) share their own fixture; `triggers/benefits-readme` uses the tally fixture. Commands, with a sonnet judge:
+
+    python3 plugins/kaizen/evals/run.py benefits-review --case benefits-review-draft --scaffold --allow-tools Read Glob Grep Skill --no-publish --judge-model sonnet --max-cost-usd 2
+    python3 plugins/kaizen/evals/run.py benefits-pr --case benefits-pr-description --scaffold --allow-tools Read Glob Grep Bash Skill Agent --no-publish --judge-model sonnet --max-cost-usd 2.5
+    python3 plugins/kaizen/evals/run.py trigger-benefits --case trigger-benefits-readme --scaffold --no-publish --max-cost-usd 1
+
+Not run yet. The first attempt (2026-12-17, in an agent machine) cost nothing and measured nothing: without `--trust-plugin` the eval stopped at once (a worktree is not a trusted directory); with it, the runs inside the sandbox were not logged in ("Not logged in · Please run /login", also for the judge), and the case with Bash was refused because the machine has no sandbox backend (`bubblewrap` not installed). A refused run passes `single-pass-no-blind-agents` with 0 turns, so read that grader only beside a run that did something. Run them where the evals ran before.
