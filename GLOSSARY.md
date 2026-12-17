@@ -93,7 +93,7 @@ The short record of what was decided for a change: interface, decisions with who
 _Avoid_: change record, spec, design doc, ADR
 
 **Benefits argumentation**:
-A product or a change matched against its stakeholders' desires and fears, item by item, to find the arguments a text for people carries and to write it matter-of-fact and true (the `benefits` skill): the full argumentation for a README, documentation or a pitch (inventory, blind statements, blind ratings, blind drafts, fact checks), a single pass for a pull request description, issue text or release notes.
+A product or a change matched against its stakeholders' desires and fears, item by item, to find the arguments a text for people carries and to write it matter-of-fact and true (the `benefits` skill): on the person's yes, the full argumentation for a new or reworked README, documentation or pitch as a whole (inventory, blind statements, blind ratings, blind drafts, fact checks); otherwise a single pass, as for a pull request description, issue text, release notes or an edited section.
 _Avoid_: marketing text, sales pitch
 
 **Pressure point**:
@@ -274,4 +274,4 @@ _Avoid_: slush pile, scratchpad
 
 **Changes for projects**:
 `references/changelog.md`: per plugin version, what a project adopts, changes or keeps; not the plugin's own history.
-_Avoid_: release notes
+_Avoid_: release notes (for this file; a project's release notes, what a release tells its users, are text for people that `benefits` writes)

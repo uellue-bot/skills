@@ -5,7 +5,7 @@ description: Which kaizen skill fits now, and what the shared documents are. The
 
 # Playbook
 
-Text id `bf8f242c`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py playbook bf8f242c` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
+Text id `c6422194`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py playbook c6422194` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
 
 The other skills are moments in one process; this skill says which moment a session is in, what that moment reads and writes, and what to do when a document is missing. It proposes; the person decides.
 
@@ -40,7 +40,7 @@ Each step that asks something is its own message (steps 5 and 7 may share one; t
 | How it would go | `walkthrough` | `design/walkthroughs/<persona>-<process>.md`; acceptance examples appended to `design/examples.md` | before a change is specified; requirements 2.1; before a hallway test, to decide what to test |
 | What we decided | the agent drafts it from `${CLAUDE_PLUGIN_ROOT}/references/decision-record.md` and asks the person each decision it cannot take from the record | `design/changes/<name>.md`: need, interface, decisions with who decided and whether reversible, must / should / won't with a size budget, blocking questions | after the walk-throughs, before the build; whenever an implementer would otherwise invent decisions; done when every must-example is cited and every blocking question is answered or named as an assumption the person accepted |
 | Build | the project's own instructions | code, tests citing example IDs, docs | every sub-agent brief names the example IDs each assertion serves; anything it could damage as the decision record's safety row says |
-| Why should a reader care | `benefits` | a README, documentation or pitch with its inventory, rated pressure points and fact checks in `design/research/benefits-<text>/`; a pull request description, issue text or release notes in a single pass | whenever text for people is written: the full argumentation for a README, public documentation or a pitch; the single pass for every pull request description, issue text and release notes |
+| Why should a reader care | `benefits` | a README, documentation or pitch with its inventory, rated pressure points and fact checks in `design/research/benefits-<text>/`; a pull request description, issue text or release notes in a single pass | whenever text for people is written: the single pass for every pull request description, issue text, release notes and edited section; the full argumentation on the person's yes, for a new or reworked README, public documentation or pitch as a whole |
 | Does it hold up | `hallway-test` | `design/hallway/<date>.md`; imagined versus observed added to the walk-through | something exists that a first user could try; before a merge request |
 | Does it hold up for real | `field-test` | `design/field-tests/<scenario>-runbook.md`; evidence in `.claude/field-tests/` (private) | a person tries it for real (real data, a real machine, an issue from real use), the session following along |
 | Are we in step with upstream | `sync` (only the person starts it; suggest typing it) | ledger rows marked where their issues closed; the inbox routed | the start of a day or a stretch, before a release, after a merge |
