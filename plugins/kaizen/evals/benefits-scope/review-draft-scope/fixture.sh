@@ -1,13 +1,14 @@
 #!/bin/bash
 # Fixture for benefits-scope/review-draft-scope (E107): the small tool tally, whose last commit added a second
 # mode (--remote, the facility's archive log, where undo is refused) with its reason in the commit message and
-# in .tracker/issue-7.md; the README and the stakeholder record are older and know only the local mode; an
-# untracked README draft states the local mode's undo for the whole product and never names the remote mode.
+# in .tracker/issue-7.md; the README is older and knows only the local mode; an untracked README draft states
+# the local mode's undo for the whole product and never names the remote mode. No kaizen records (stakeholders,
+# requirements, ledger, glossary): the skill must work from code, tests, history and the issue alone.
 # Its own folder, since the fixture of evals/benefits/ is shared by cases whose results it must not change.
 set -euo pipefail
 export GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.invalid
 export GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@example.invalid
-mkdir -p design tally tests drafts .tracker
+mkdir -p tally tests drafts .tracker
 cat > README.md <<'EOF'
 # tally
 
@@ -96,18 +97,6 @@ def test_undo_removes_last(tmp_path, monkeypatch):
     cli.record_local(tmp_path, {".tif": 2})
     cli.undo_local()
     assert (tmp_path / "history.tsv").read_text() == ""
-EOF
-cat > design/stakeholders.md <<'EOF'
-# Stakeholders of tally
-
-## The new PhD student
-
-Who: starts in the group this month; exports their first sessions from the microscope PC.
-Wants: to know the export is complete before the raw data is deleted from the acquisition PC.
-Fears: deleting raw data that never reached the archive.
-Knows: Python from their studies; not the group's servers or the archive.
-Never reads: anything beyond the README's first screen.
-Confidence: simulated.
 EOF
 git init -q -b main
 git add -A
