@@ -21,3 +21,10 @@ Other findings:
 - Variant 2 quotes three standing instructions in the opening; the check that keeps the block identical to its source does not cover these copies, so they can go stale.
 - Both add a "Credits" section that collects the attributions the skill entries carry; variant 1 keeps them in the entries too (said twice).
 - Neither drops a passage of the current text; both grew. Passages that may be true but irrelevant are left to the fact checkers' list (step 8).
+
+## The reworked text (README.md after the rework)
+
+- Length 6084 words (+29 %; target was +20 %); the rework lists four cuts for the person to decide (its final message, in `field-test.md`).
+- Opening: one identifying paragraph and four short ones in the agreed groups; no quoted instructions; the safety limits and the eval figure are back.
+- "You": 28 lines, all in install, first steps, the lessons and the paste texts. Questions: only inside the marked sketch and the paste texts. "never": 6 lines, all inside quoted rules, the hook ("never blocking") or the flow diagram. No "ensure", "guarantee", "always".
+- One claim without a cited basis in the opening: "An agent writes more code than the person leading it will read". It is the manager's stated want in `design/stakeholders.md` ("to judge behaviour instead of reading generated text"), not a measurement; it reads as a description of the situation, not as a figure. Left for the fact checkers.
