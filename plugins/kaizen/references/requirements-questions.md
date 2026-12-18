@@ -2,15 +2,17 @@
 
 Adapted for software from the "Demand and Requirements Specification" form (version 1.1, 2026) that Dieter Weber wrote at ER-C to clarify requirements between the person who needs a solution and the person who builds it. It is not an institute requirement; the plugin uses it as a checklist for work with agents. The original covers all kinds of projects, instruments included; the questions below keep its structure and translate the physical ones. Use it in two ways: before a walk-through, to see which questions the project's record already answers and which it skips; after a walk-through, to turn the steps into section 2.1 and to fill the rest from the conversation with the real stakeholder. A question that has no answer is a finding, not an omission to hide.
 
-## 1. Demand
+## 1. Demand: the why
 
-1.1 **Problem and context.** What is the starting situation and the larger context that leads to the demand? Which problems will this solve, for whom, and what happens if nothing is done?
+This section is the shortest and decides the rest: every requirement below serves it, and a builder, an agent above all, who reads only the technical sections builds something reasonable that misses the point. The answers are obvious to the person who has the problem, which is why they are rarely written down; an agent has no way to sense them and needs them in words. Ask for what happened, not for reasons: the day, the tool at hand, what went wrong, what was feared. Keep the answers in the person's words.
 
-1.2 **Current solutions.** How is the problem addressed today, and why is that inadequate? Which alternatives exist: in-house scripts, upstream projects, commercial services, a colleague doing it by hand? Name them, with what each lacks. (For software: this is the prior-art question; "nothing exists" is rarely true.)
+1.1 **Problem and context.** What is the starting situation and the larger context that leads to the demand? Which problems will this solve, for whom, and what happens if nothing is done? When did you first think "this has to change", and what had just happened?
 
-1.3 **Benefits.** What does a better solution buy: time saved per week and for whom, cost saved, new results made possible, risks removed? Which ongoing or planned projects would use it?
+1.2 **Current solutions.** How is the problem addressed today, and why is that inadequate? What does a normal day of it look like? Which alternatives exist: in-house scripts, upstream projects, commercial services, a colleague doing it by hand, doing nothing? Name them, with what each lacks and what one has to know, decide or fear to get wrong to use it. (For software: this is the prior-art question; "nothing exists" is rarely true.)
 
-1.4 **Users.** Who would use it inside and outside the institute? How many, how often, with what skills? Who is the target audience, and who is explicitly not?
+1.3 **Benefits.** What does a better solution buy: time saved per week and for whom, cost saved, new results made possible, risks removed? What will its user no longer have to know, decide, do or watch? Which ongoing or planned projects would use it?
+
+1.4 **Users.** Who would use it inside and outside the institute? How many, how often, with what skills? Who is the target audience, and who is explicitly not? Who does it the old way or not at all today, and what should they be able to do ten minutes after finding the solution?
 
 ## 2. Requirements
 

@@ -5,7 +5,7 @@ description: Interview the person who needs a solution and write a demand and re
 
 # Requirements interview
 
-Text id `d480aba9`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py requirements d480aba9` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
+Text id `de40585e`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py requirements de40585e` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
 
 The questions that clarify a requirement between the person who needs a solution and the person who builds it are known; what goes wrong is that they are not asked, or are asked all at once, or are answered with a solution instead of a need. This skill asks them in short rounds, covers the sections of a demand and requirements form written at ER-C (a checklist; no institute requires it), writes down the answers in the person's words, and says plainly which items are answered, taken from the record, assumed, unknown or deferred. The questions are in `${CLAUDE_PLUGIN_ROOT}/references/requirements-questions.md`; read that file first.
 
@@ -16,7 +16,7 @@ This skill tightens an idea that exists, however loosely (the playbook's test de
 ## Who answers
 
 - **The principal**, the person who needs the solution, answering in the chat: the normal case. Their answers are the record.
-- **The record**, when the facts were gathered before the interview or the thing already exists: the conversation so far, the issue tracker and merge requests, the git history, the README, test reports, hallway-test records, earlier session transcripts. Read them first, draft every section the record answers and mark each such item `[record]` with its source, keep the principal's own words apart from what they merely accepted, and interview only for what the record does not answer or where sources disagree. A tool that grew out of "can you quickly solve this" gets its requirements reconstructed this way, with a source on every line and a question list instead of guesses; ask the questionnaire's questions for the sections the record is silent on, in particular current solutions (1.2), benefits (1.3), what happens when it fails and how a wrong result is noticed (2.5), performance (2.6) and lifetime (2.10): they are what the next day's bug or the next colleague's remark will be about.
+- **The record**, when the facts were gathered before the interview or the thing already exists: the conversation so far, the issue tracker and merge requests, the git history, the README, test reports, hallway-test records, earlier session transcripts. Read them first, draft every section the record answers and mark each such item `[record]` with its source, keep the principal's own words apart from what they merely accepted, and interview only for what the record does not answer or where sources disagree. A tool that grew out of "can you quickly solve this" gets its requirements reconstructed this way, with a source on every line and a question list instead of guesses; a reconstructed demand section is usually thin, because the record holds what was built and seldom why: where 1.1 to 1.4 have no line in the person's own words, say so on top of the document and ask the five questions of "The why first" before anything else. Ask the questionnaire's questions for the other sections the record is silent on, in particular what happens when it fails and how a wrong result is noticed (2.5), performance (2.6) and lifetime (2.10): they are what the next day's bug or the next colleague's remark will be about.
 - **A simulated stakeholder**, when the principal is not available: follow the playbook's "Working without a person" and mark every such item `[assumed]`, lower in confidence than anything a real person said. Hand the document to the real principal for correction before anyone builds on it.
 - **An existing document**: read it against the questionnaire and report what it answers, what it skips, and where an answer is a solution in disguise; then interview only for the gaps.
 
@@ -28,6 +28,7 @@ Then work in rounds (after Matt Pocock's MIT-licensed `grilling` skill). Each ro
 
 Habits that make the answers usable:
 
+- **The why first, as it happened.** Section 1 is asked first and in full, however small the project: how the person does this today and what a normal day of it looks like, when they first thought it had to change and what had just happened, what they did not know or feared to get wrong with what exists, who else it is for, what they want to stop having to think about. Ask for moments, not for reasons; probe once behind a first answer ("what was going on before that?"). These are the questions of the switch interview (jobs to be done). Write the answers word for word: they are short, the person finds them obvious, and everything a builder or a writer of the project's texts decides later rests on them.
 - **Need before solution.** When an answer names a solution ("we need a Zarr index"), ask why until the need appears ("people cannot find last year's measurements"), then write the need and note the proposed solution as one option (five whys; stop when the answer leaves the person's control).
 - **Numbers are numbers.** For performance, users and benefits, ask for a figure, a range or an example; "fast" and "many" go into the uncertainties section until they have one. The same rule binds your own prose: a figure you write without a source is marked as your estimate, or left out.
 - **"Unknown" and "later" are answers.** Record an unknown under demand uncertainties with what would resolve it (a measurement, a decision, a conversation with someone named). Record a deferral ("not now", "at a later stage", "up to you") under open questions with the stage it is deferred to and who owns it; deferring is a good way to keep the interview moving, and a deferral that lives only in chat is lost.
@@ -51,11 +52,12 @@ Write the document to `design/requirements.md` (or the project's existing requir
 Author: <who wrote it>. Principal: <who needs it>. Date: <date>. Interviewed: <the principal in person | from the record (<sources>) | simulated as <persona> | from the document <name>>.
 Markers per item: [answered] said or confirmed by the principal; [record] taken from <source>, not yet confirmed; [assumed] proposed by the author; [unknown] listed in 2.2 with what would resolve it; [deferred] listed under open questions with stage and owner.
 
-## 1. Demand
-### 1.1 Problem and context
-### 1.2 Current solutions   (with the prior art found)
-### 1.3 Benefits   (with figures where given)
-### 1.4 Users   (who, how many, how often, skills; the stakeholder record)
+## 1. Demand: the why
+Read this section first. It is short, and the rest serves it.
+### 1.1 Problem and context   (what happened, in the person's words)
+### 1.2 Current solutions   (what is done today, each alternative with what it lacks and what it asks of its user; the prior art found)
+### 1.3 Benefits   (with figures where given; what the user no longer has to know, decide, do or watch)
+### 1.4 Users   (who, how many, how often, skills; who does it the old way or not at all; the stakeholder record)
 
 ## 2. Requirements
 ### 2.1 Use scenarios   (step by step, who does what; main and optional; frequent and rare; the walk-throughs; acceptance examples by ID from design/examples.md)
@@ -84,7 +86,7 @@ Mark each item, not only each section: a section marked "answered" with assumed 
 
 Before saying the document is ready, run the hand-over check and show its result:
 
-1. Every item still marked `[record]`, `[assumed]`, `[unknown]` or `[deferred]`, as one numbered list quoted in full in the message itself, grouped by section (a number or a file reference alone tells the person nothing), so the person can confirm or strike them in minutes even when they do not want to review the text; a `[record]` item that is never read back counts as confirmed downstream, which it is not.
+1. The demand section's state, first: which of 1.1 to 1.4 stand on the person's own words (`[answered]`) and which do not; a section 1 without them is said to be thin, with the questions still to ask, and what is built on it is built on a guess. Then every item still marked `[record]`, `[assumed]`, `[unknown]` or `[deferred]`, as one numbered list quoted in full in the message itself, grouped by section (a number or a file reference alone tells the person nothing), so the person can confirm or strike them in minutes even when they do not want to review the text; a `[record]` item that is never read back counts as confirmed downstream, which it is not.
 2. Section headers whose marker is stale (a section says "pending" while its items are answered, or the reverse).
 3. Every quote or figure taken from a sub-agent's report, checked against the source by you (a grep per quote is enough); say which you could not check.
 4. The three lists the builder needs first: the unknowns, the interfaces outside our control, and the risks.
