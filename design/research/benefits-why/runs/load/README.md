@@ -28,6 +28,28 @@ What the runs show:
 - **The first rule could not tell devvm from the others**: three terms in the README's opening that no step needs made it "heavy". The changed rule counts a concept only where a step needs it, takes the level from extraneous events only and grades recoveries. It was changed after seeing these four runs, so it fits them by construction; a run of another task has to show whether it holds.
 - **Findings about devvm**, for its tracker: `devvm ls` lists other users' machines and `-n NAME` reaches them; `destroy` leaves host-key and lock files in the shared pool and does not say so; `setup` asks whether machines are agent machines by default long before the README explains the term, and a yes breaks the shared checkout; the README has no section on removing devvm; the section a newcomer needs starts at line 979 of 1236.
 
+## The second testers
+
+The same task and brief again, one tester per way on another model (Fable), with the changed counting rules (69e82be); none saw the first runs. Reports and logs: `<way>-2-report.md`, `<way>-2-log.md`. Each cell: first tester / second tester; extraneous events in brackets where the testers gave them.
+
+| | bare libvirt | bare Podman | devcontainer | devvm |
+|---|---|---|---|---|
+| Level by the changed rule | heavy / heavy | heavy / heavy | heavy / heavy | moderate (the session's re-reading) / moderate |
+| Commands typed (about) | 105 / 147 | 33 / 55 | 48 / 46 | 30 / 24 |
+| Decisions without a default | 10 (6) / 7 (6) | 4 (3) / 4 (3) | 4 (3) / 3 (2) | 2 (1) / 1 (0) |
+| Concepts a step needs | 13 / 4 | 2 / 1 | 5 / 2 | 0 / 0 |
+| Lookups outside the tool's own help and documentation | 9 / 8 | 2 / 3 | 4 / 6 | 0 / 0 |
+| Recoveries | 6 / 7 | 3 / 6 | 2 / 3 | 0 / 0 |
+| Things of others in reach | 5 / 3 | 1 / 2 | 3 / 2 | 2 / 0 |
+| Goal undone | counted as irreversible / on paper only | not counted / 0 (the manual warns) | counted as a concept / 1 | 0 / 0 |
+| Left behind | log lines / 2 log files | 0 / 0 | 0 after 28 removals / 4, and build cache | host-key and lock files / the same 4 files |
+
+- **The level agrees in all four ways, and so do the causes** each tester names as most costly. The second devvm tester reached "moderate" by the changed rule without knowing that the session expected it.
+- **The counts differ by up to a factor of three** (concepts with libvirt: 13 against 4), because the testers took different routes (an unattended install against a ready image) and pushed differently far (Docker inside the Podman container). The counts say where the load is and of what kind; they are not a measurement to two digits.
+- **What the testers decided differently, for the next version of the rules:** whether others' things are "in reach" when the tool marks one's own and acts on it by default (devvm: 2 against 0); whether a goal is undone when the text at hand warns (Podman's `--privileged`); how to count a search the tool gives no reason to start (devvm's leftover files); knowledge the tester had and could not source ("asked someone": four of the second libvirt tester's six outside lookups); a removal the task asks for, counted as irreversible or not.
+- **With devvm, neither tester had an error to repair or a source outside its README and output to open.** Both found the same two faults: `destroy` reports the machine as removed and leaves four files in the shared pool, a private host key among them; no way to remove devvm is documented (`install.sh --help` installs again).
+- A possible fault of the bare-libvirt way that neither tester verified: on the system connection the shared folder's helper runs as root, so root in the guest may be able to write root-owned files into the checkout on the host.
+
 ## For agents
 
 - The testers could not write `report.md` (the harness refuses report files from sub-agents); the reports here are their final messages, word for word, extracted from the task records.
