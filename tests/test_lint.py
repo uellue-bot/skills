@@ -18,6 +18,9 @@ SKILLS = sorted(PLUGIN.glob("skills/*/SKILL.md"))
 # Budgets: descriptions load into every session; bodies load on every run. Raise only with a reason in the commit.
 DESCRIPTION_MAX_CHARS = 800
 BODY_MAX_WORDS = 2500
+# A skill whose body needs more, with the reason: the hallway test gained the load mode (what a task asks of a
+# person, counted), whose rules and brief are references; the two paragraphs left in the body say when to offer it.
+BODY_BUDGETS = {"hallway-test": 2650}
 REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; larger ones are in REFERENCE_BUDGETS
 # The changelog grows with every release and only /kaizen:update reads it (principal 2026-11-19); split it per minor
 # version when it outgrows this. Raised from 1500 to 1600 for the entry on the benefits skill's why and what it spares
@@ -92,7 +95,7 @@ class TestSkills(unittest.TestCase):
     def test_body_budget(self):
         for p in SKILLS:
             with self.subTest(p.parent.name):
-                self.assertLessEqual(len(body(p).split()), BODY_MAX_WORDS, "body over budget")
+                self.assertLessEqual(len(body(p).split()), BODY_BUDGETS.get(p.parent.name, BODY_MAX_WORDS), "body over budget")
 
     def test_reference_budget(self):
         for p in sorted(PLUGIN.glob("references/*.md")):
