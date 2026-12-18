@@ -1,0 +1,36 @@
+# Four counted runs of one task: what a person is asked, with and without devvm
+
+Not reviewed by a person. Runs of 2026-12-18 in the agent machine `werkstatt-dev`, one tester each (Opus), brief `brief-tester.md`, counting rules: the first version of `plugins/kaizen/references/load-indicators.md` (commit f81bc62). Reports and logs: `<way>-report.md`, `<way>-log.md` (the test machines' private addresses are replaced in the copies).
+
+## For people
+
+The task: get a shell in an isolated place where an AI coding agent can work on a checkout (the checkout shared, `git status` working, Claude Code installed, Docker Compose usable), then find what is running, stop it, start it, get back in, and remove everything without touching what belongs to others. The person: a research software engineer who uses git, Python, a shell and ssh, and has never set up a virtual machine or written a container file.
+
+| | bare libvirt | bare Podman | devcontainer | devvm |
+|---|---|---|---|---|
+| Commands typed (about) | 105 | 33 | 20, and 28 removals | 30 |
+| Uses of administrator rights | 6 | 0 | 0 | 0 |
+| Decisions without a default (extraneous) | 10 (6) | 4 (3) | 4 (3) | 2 (1) |
+| Concepts needed and not explained | 13 | 2 | 5 | 0 that a step needed; 3 in the README's opening |
+| Lookups: in the tool's own help or documentation / outside it | 7 / 9 | 4 / 2 | 3 / 4 | 2 / 0 |
+| Recoveries from an error | 6 | 3 | 2 | 0 |
+| Things of other users in reach | 5 | 1 | 3 | 2 |
+| The isolation weakened on the way | yes: the shared folder's server runs as root | yes, for Compose: the host's socket | yes: the container runs privileged | no |
+| Left behind that no command removes | log lines, leases | none | none after 28 removals by hand | host-key and lock files |
+| Level by the first rule | heavy | heavy | heavy | heavy |
+| Level by the changed rule | heavy | heavy | heavy | moderate |
+
+What the runs show:
+
+- **The principal's account is reproduced.** With a devcontainer, the tool ends at starting and entering; finding, stopping and removing are plain Docker on a daemon shared by all users, where the container had a random name. With libvirt, the person has to answer thirteen things they have no word for; the default way to share a folder broke git on the host. With Podman, the container stopped silently with its shell.
+- **Each of the three ways without devvm gave up part of the isolation to finish the task**, and nothing on screen said so. No indicator covered that; the changed rules add "goal undone".
+- **With devvm no command had to be looked up outside its own text and nothing failed.** What the person no longer decides: which system image, how to install it unattended, which user and password, how to find the machine's address, how to share a folder with the right owner, how to get in, what the machine is called.
+- **The first rule could not tell devvm from the others**: three terms in the README's opening that no step needs made it "heavy". The changed rule counts a concept only where a step needs it, takes the level from extraneous events only and grades recoveries. It was changed after seeing these four runs, so it fits them by construction; a run of another task has to show whether it holds.
+- **Findings about devvm**, for its tracker: `devvm ls` lists other users' machines and `-n NAME` reaches them; `destroy` leaves host-key and lock files in the shared pool and does not say so; `setup` asks whether machines are agent machines by default long before the README explains the term, and a yes breaks the shared checkout; the README has no section on removing devvm; the section a newcomer needs starts at line 979 of 1236.
+
+## For agents
+
+- The testers could not write `report.md` (the harness refuses report files from sub-agents); the reports here are their final messages, word for word, extracted from the task records.
+- The testers' lists of cases the rules did not decide (nine, eight, nine and seven cases) are at the end of each report; the changed rules answer them: a concept counts only where a step needs it; an example's value is a default only if it fits; a repeated command counts once; one cause with several events is named on each; a task's own outside lookup is intrinsic; a recovery says whether the message named the fix; "goal undone" and "left behind" are new; what was prepared beforehand is named and not counted.
+- Weaknesses: one run per way and one model; the tester knows the tools and only pretends not to; a terminal was missing (questions that `create` and `destroy` ask at a terminal were not met); the libvirt run's figures include a second attempt after the first way of sharing failed; commands typed are the testers' own estimates.
+- All four cleaned up; checked by the session afterwards: no domains, no containers of theirs, the session's folders back to their permissions.
