@@ -50,6 +50,25 @@ The same task and brief again, one tester per way on another model (Fable), with
 - **With devvm, neither tester had an error to repair or a source outside its README and output to open.** Both found the same two faults: `destroy` reports the machine as removed and leaves four files in the shared pool, a private host key among them; no way to remove devvm is documented (`install.sh --help` installs again).
 - A possible fault of the bare-libvirt way that neither tester verified: on the system connection the shared folder's helper runs as root, so root in the guest may be able to write root-owned files into the checkout on the host.
 
+## Two more runs of devvm, following the first blind run's README
+
+The same task and brief, with the README that the changed skill's first run wrote (devvm branch `why-pilot`, ffca259) in place of main's; testers on Opus (`devvm-3a-`) and Fable (`devvm-3b-`), third version of the rules. The set-up step was on paper in both, since the site settings existed.
+
+| | main's README (first / second tester) | the first run's README (3a / 3b) |
+|---|---|---|
+| Level | moderate / moderate | moderate / moderate |
+| Commands typed on the host (about) | 30 / 24 | 20 / 13 |
+| Lookups outside the tool's own help and documentation | 0 / 0 | 0 / 0 |
+| Recoveries | 0 / 0 | 0 / 0 |
+| Documents opened | README | README / README and `docs/reference.md` |
+| Line where the first steps start | 979 of 1236 (the newcomer's section) | 57 of 414 |
+| Left behind | the 4 files | the 4 files / and lines in virt-install's log |
+
+- **The shorter text loses nothing a tester needed**: both reached every end in about five minutes without leaving the README (one opened the reference to look for an uninstall and found none).
+- **The level stays "moderate" for a reason no text removes**: `destroy` leaves four files. Without them the first tester would have rated "light".
+- **The set-up question** about agent machines is met on paper in both: the new README says in bold which answer its path needs; the default at the prompt is still the other one.
+- New cases the rules do not decide, from the two reports: a prompt whose default contradicts the text's own path; a default that does more than asked (`setup-dev` installs three add-ons of other authors); a lookup that finds nothing; "left behind" per thing or per cause; removing the product itself.
+
 ## For agents
 
 - The testers could not write `report.md` (the harness refuses report files from sub-agents); the reports here are their final messages, word for word, extracted from the task records.
