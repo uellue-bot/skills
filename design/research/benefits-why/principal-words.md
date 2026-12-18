@@ -87,3 +87,11 @@ Checked by the session on modama-rdm/devvm main (f9c3479): `--backend podman` ru
 **Who reads the README, and what do they do in the ten minutes after?**
 
 "A colleague who works with agents, in principle, got uncomfortable after realizing what could happen (see our FMEA...), but also not ready to become a containerization and virtualization expert. I hand them the link to devvm and werkstatt, they're like "Bin ich schon drin? Das war ja einfach!" and they work happily ever after with an appropriate level of protection. [A colleague], btw, is already using an older version of devvm and seems quite happy with it!"
+
+## The session's picture, and the principal's corrections
+
+The session summarized the answers per project (devvm, Werkstatt, kaizen) and named as the common thread: "the person should need to know less, worry less and pretend nothing". The principal:
+
+On the picture: "I should say, in the debrief I also learn what works and what doesn't. Goes in all directions. This is happening right here right now: Identified an issue, identify the root cause, work on a fundamental improvement that won't just produce one better README, but improve all that will follow."
+
+On the common thread: "I think that's the core. I'm not sure if I'd use exactly these words in a README, but it really hits the core of it."
