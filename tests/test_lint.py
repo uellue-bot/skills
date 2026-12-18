@@ -41,6 +41,8 @@ REFERENCE_BUDGETS = {
     # New with the benefits skill's comparison: the counting rules, refined by what eight testers found undecided or
     # counted differently; one skill reads them, benefits.
     "load-indicators.md": 1450,
+    # The demand section says why it is read first and asks for what happened, not only for reasons.
+    "requirements-questions.md": 1200,
 }
 
 # Strings that once meant something and now contradict the skills.
