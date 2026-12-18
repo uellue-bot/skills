@@ -36,9 +36,9 @@ REFERENCE_BUDGETS = {
     "standing-instructions.md": 1125,
     "benefits-briefs.md": 2300,
     "benefits-full.md": 2200,
-    # The counting rules grew by what four testers found undecided in their first version (two indicators, the
-    # cause per event, what counts for the level); two skills read them.
-    "load-indicators.md": 1300,
+    # The counting rules grew by what eight testers found undecided or counted differently (two indicators, the
+    # cause per event, what counts for the level, what is noted and not counted); two skills read them.
+    "load-indicators.md": 1450,
 }
 
 # Strings that once meant something and now contradict the skills.
