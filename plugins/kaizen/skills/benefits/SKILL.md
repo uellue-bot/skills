@@ -5,7 +5,7 @@ description: Write text people read so that it says why they should care, matter
 
 # Benefits argumentation
 
-Text id `56f5cec0`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py benefits 56f5cec0` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
+Text id `5bd82281`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py benefits 5bd82281` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
 
 A reader looks first for whether a text concerns them. This skill puts the reasons that matter to them where they look first, without selling. It fixes three things before it selects anything: what the product is as a whole (the **product statement**, from the code); why it exists (the **why**: what people did before it, what wore them down, whom it is for, in their own words where those are on record); and **what it spares** (what a reader would have to know, decide and do without it, counted). The arguments a text carries (the **pressure points**) come from these, and the text describes what the product does and what each mechanism is for, so that the reader draws the conclusion. Every claim carries its **scope** (the whole product, or the variants it holds for) and is traced to the code.
 
@@ -22,7 +22,7 @@ Say which form you take, in one line.
 
 **Who writes.** A README, documentation, a pull request description and release notes (not a commit message) are written by Fable (a Claude model) unless the person says otherwise, through one sub-agent when the session runs another model; an issue text by the session. Where the session cannot choose models, say so.
 
-**Blind**, in the full argumentation: the statement writers, the raters and the fact checkers are two sub-agents each, never the session (it knows the person's preferences), on two models where the session can choose, since two models see different things; one writer is Fable. Each is told only that another agent does the same task independently, unseen, and names neither itself nor its model in its output. One draft, by Fable. Key files stay in the session's scratch folder, outside what a sub-agent reads. The record names each blind sub-agent's model.
+**Blind**, in the full argumentation: the argument checkers and the fact checkers (and, with a ranking, the writers of benefit statements) are two sub-agents each, never the session (it knows the person's preferences), on two models where the session can choose, since two models see different things; one writer is Fable. Each is told only that another agent does the same task independently, unseen, and names neither itself nor its model in its output. One draft, by Fable. Key files stay in the session's scratch folder, outside what a sub-agent reads. The record names each blind sub-agent's model.
 
 ## The tone
 
@@ -34,7 +34,7 @@ It holds in both forms, and the drafter's brief carries it:
 - Plain claims, each with its basis: speed, security or privacy only with the mechanism or measurement behind it; "ensure", "guarantee", "never", "always" and superlatives only where the code makes them true (Google's style guide, "Avoid excessive claims"); no rhetorical questions or calls to action.
 - Mostly gains. Fear only for a big, obvious risk, paired with how the product avoids it.
 - Say what the reader does today without the product, plainly and without mocking it, and what of that the product takes off them: the decision it has made, the step it does, the thing it keeps out of reach.
-- Why the product exists and what its author wanted is said only from the why's `[answered]` and `[record]` lines. What the session derived reads as what the product does, never as what someone wanted.
+- Why the product exists and what its author wanted is said only from the why's first-hand, relayed and record lines. What the session derived reads as what the product does, never as what someone wanted.
 - Write for the reader who knows least among those the text is for: a term they do not know is explained where it first appears, or kept off the first screen.
 - Show, don't tell: real commands and examples, checked against the code; output only from a source, or as a sketch marked as such.
 - Only what is built reads as available; what is specified is named as coming, and a proposal stays out.
@@ -55,7 +55,7 @@ Derive from the material first; ask the person only what it does not answer, in 
 
 ## Full argumentation
 
-Thirteen steps, in `${CLAUDE_PLUGIN_ROOT}/references/benefits-full.md`: frame; inventory; product statement, with the variants listed a second time, blind; the why, derived and marked; readers; one round with the person (confirm the product statement, the frame and the readers; the short interview where the why is thin); what it spares, the task walked with and without the product and counted (`${CLAUDE_PLUGIN_ROOT}/references/load-indicators.md`); arguments, the person's reasons and the counted ones fixed, the rest ranked blind where the product is large; outline and coverage in both directions; one draft by Fable; two blind fact checks; a first reader who sees only the first screen; hand-over. The person is asked once, early, and reads the text at the end. Without the person, the run derives what it can, states no motive of its author's, and puts the unanswered questions on top of the hand-over.
+Thirteen steps, in `${CLAUDE_PLUGIN_ROOT}/references/benefits-full.md`: frame; inventory; the why, derived and marked; readers; the product statement, with the variants listed a second time, blind; one round with the person (confirm the product statement, the frame and the readers; the short interview where the why is thin); what it spares, the task walked with and without the product and counted (`${CLAUDE_PLUGIN_ROOT}/references/load-indicators.md`); arguments, the person's reasons and the counted ones fixed, each checked blind for truth and scope, a ranking only on the person's wish; outline and coverage in both directions; one draft by Fable; two blind fact checks and the rework; a first reader who sees only the first screen; hand-over. The person is asked once, early, and reads the text at the end. Without the person, the run derives what it can, states no motive of its author's, and puts the unanswered questions on top of the hand-over.
 
 ## Single pass
 
