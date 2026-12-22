@@ -4,7 +4,7 @@ Adapted for software from the "Demand and Requirements Specification" form (vers
 
 ## 1. Demand: the why
 
-This section is the shortest and decides the rest: every requirement below serves it, and a builder, an agent above all, who reads only the technical sections builds something reasonable that misses the point. The answers are obvious to the person who has the problem, which is why they are rarely written down; an agent has no way to sense them and needs them in words. Ask for what happened, not for reasons: the day, the tool at hand, what went wrong, what was feared. Keep the answers in the person's words.
+This section is the shortest and decides the rest: every requirement below serves it, and a builder, an agent above all, who reads only the technical sections builds something reasonable that misses the point. The answers are obvious to the person who has the problem, which is why they are rarely written down; an agent has no way to sense them and needs them in words. Ask for what happened, not for reasons: the day, the tool at hand, what went wrong, what was feared; the five whys are for an answer that names a solution. Keep the answers in the person's words.
 
 1.1 **Problem and context.** What is the starting situation and the larger context that leads to the demand? Which problems will this solve, for whom, and what happens if nothing is done? When did you first think "this has to change", and what had just happened?
 

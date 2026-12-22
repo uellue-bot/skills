@@ -101,7 +101,7 @@ An argument a text strikes so that the reader draws the conclusion: a reason the
 _Avoid_: selling point, key message
 
 **The why**:
-Why a product exists, as its author and users said it: what was done before, what was wrong with it, for whom the product is and what its point is for them, each line marked with whose words it is (`[answered]`, `[relayed]`, `[record]`, `[derived]`, `[assumed]`); derived from the record first and asked for in a short interview where it is thin (the `benefits` skill; in requirements, the demand section).
+Why a product exists, as its author and users said it: what was done before, what was wrong with it, for whom the product is and what its point is for them, each line marked with whose words it is (`[answered]`, `[relayed]`, `[record]`, `[derived]`, `[assumed]`); derived from the record first and asked for in a short interview where it is thin (the `benefits` skill; in requirements, the demand section, "1. Demand: the why", asked first where the record has no line in the person's words).
 _Avoid_: motivation, rationale, mission
 
 **What it spares**:
