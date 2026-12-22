@@ -5,7 +5,7 @@ description: Write text people read so that it says why they should care, matter
 
 # Benefits argumentation
 
-Text id `6f78bd4a`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py benefits 6f78bd4a` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
+Text id `d5f88731`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py benefits d5f88731` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
 
 A reader looks first for whether a text concerns them. This skill puts the reasons that matter to them where they look first, without selling. It fixes three things before it selects anything: what the product is as a whole (the **product statement**, from the code); why it exists (the **why**: what people did before it, what wore them down, whom it is for, in their own words where those are on record); and **what it spares** (what a reader would have to know, decide and do without it, counted). The arguments a text carries (the **pressure points**) come from these, and the text describes what the product does and what each mechanism is for, so that the reader draws the conclusion. Every claim carries its **scope** (the whole product, or the variants it holds for) and is traced to the code.
 
@@ -30,7 +30,7 @@ Say which form you take, in one line.
 
 It holds in both forms, and the drafter's brief carries it:
 
-- The text's subject is the product as the product statement describes it. A benefit that holds for one variant names that variant as its subject or condition ("With the default backend, …"); the first screen says which variants exist before it says what one of them gives.
+- The text's subject is the product as the product statement describes it. A benefit that holds for one variant names that variant as its subject or condition ("With the default backend, …"); the first screen names the variants of the product's main axis before it says what one of them gives.
 - Describe what the product does and what each mechanism is for, in the third person: "The machine gets none of the host's credentials, so that a session that is tricked cannot act as its owner." Each benefit is the purpose or effect of a mechanism, shown with its example.
 - "You" only in steps the reader follows (installing, first steps).
 - Plain claims, each with its basis: speed, security or privacy only with the mechanism or measurement behind it; "ensure", "guarantee", "never", "always" and superlatives only where the code makes them true (Google's style guide, "Avoid excessive claims"); no rhetorical questions or calls to action.
