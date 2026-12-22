@@ -37,7 +37,7 @@ REFERENCE_BUDGETS = {
     "changelog.md": 1600,
     "standing-instructions.md": 1125,
     "benefits-briefs.md": 2800,
-    "benefits-full.md": 3050,
+    "benefits-full.md": 3100,  # the reader's knowledge for a library, after the second case
     # New with the benefits skill's comparison: the counting rules, refined by what eight testers found undecided or
     # counted differently; one skill reads them, benefits.
     "load-indicators.md": 1450,
