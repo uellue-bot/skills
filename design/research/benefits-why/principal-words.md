@@ -121,3 +121,5 @@ What these became: 33 and 36 stand as they are in the skill; 38 a line in step 3
 On which working files go into the repository (2026-12-22): "Btw one should also review what of the working files goes into the Git checkout. I'd say everything that helps the agent update the README in the future and prevent duplicate work. However, we must make sure that secondary, intermediate material is not later interpreted as primary source, and we also don't want bloat and confusion." What it became: the paragraph "What is kept" in `benefits-full.md` (the person's words, what the session derived with a line saying so, the hand-over; everything else stays in the scratch folder).
 
 On quoting the principal in a public README (item 39, 2026-12-22): "39 as you see fit, whatever you thinknworks best!" What it became (the session's choice): the README states the reasons in its own voice and quotes nobody; the person's words stay in `why.md`. In the drafter's brief; applied to uellue-bot/devvm#65 in 2ef16d0.
+
+On the ceiling (2026-12-22, at about $400 spent by estimate): "lets raise the limit to 1000". The working ceiling is $1000 from here.
