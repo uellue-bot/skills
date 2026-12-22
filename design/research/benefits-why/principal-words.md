@@ -95,3 +95,25 @@ The session summarized the answers per project (devvm, Werkstatt, kaizen) and na
 On the picture: "I should say, in the debrief I also learn what works and what doesn't. Goes in all directions. This is happening right here right now: Identified an issue, identify the root cause, work on a fundamental improvement that won't just produce one better README, but improve all that will follow."
 
 On the common thread: "I think that's the core. I'm not sure if I'd use exactly these words in a README, but it really hits the core of it."
+
+## After the first runs (2026-12-22, at the terminal, word for word)
+
+On how fast the work used up the allowance: "It looks like you burned through tokens rather quickly? did you do repetitions of tests?" and, after the answer: "Ok, please continue with this in mind! I don't have time for a big review now (still on vacation), just quick unblocking and perhaps steering."
+
+On what the work is about: "From what I understood, this work has now several axes: Focus the README more on "why" and the parts important and relevant for end users. Extract "why" from everything you can gather, same as retconning other requirements. Obtain better info from the principal on "why". Measure cognitive load and usability from an end user perspective and compare with the next best alternative to determine distinguishing factors." And: "IMO the cognitive load and usability can also be a good optimization target in hallway tests, right? It is already doing that to some degree, this could make it even better and more targeted than the "impatient reader" current implementation."
+
+On the two hallway modes (item 36): "I guess it is too early to call. Let's keep them as alternatives and open an issue to compare them later. For now let's focus on writing better documentation automatically, since that was one of the big gaps in what we had before. Code generation was good, but as you could see the README was another story and needs work, which we are doing here now." (uellue-bot/skills#54)
+
+On other documents: "Also, what we do here can also apply to other documents: Pitches, proposals, papers, etc. I'd say we first make the READMEs work well, and once we are happy with that we see if and how one can cover the others." Trials (item 37): "I'll name documents when I'm back, do the first two points". (uellue-bot/skills#55)
+
+On sparseconverter: "Also, you already got the point that the sparseconverter README should be short. The entire point of this package is to hide quite a bit of complexity behind a simple, slim interface so that for the user it "just works" and they don't need to know about all the bugs and work-arounds necessary to make that work across all kinds of formats and library versions."
+
+On ranking off by default (item 33): "yes for now, we revisit in more detail later".
+
+On no ledger file in devvm (item 34): "Yes I think we can try migrating to issues".
+
+On "mere instructions are a weak safeguard" (item 38): "That is more sth "working with agents" in skills, but belongs in both devvm and werkstatt why it is built that way -- externally enforced barriers instead. So important for both "why this and not just bare metal plus tool's own safeguards"."
+
+On which draft is closer (item 31), between the first run's (uellue-bot/devvm#60) and the one from notes up front (uellue-bot/devvm#64): "on first glance I prefer [the first run's README at ffca259]. The other one shows some commands with no reason why -- pretty unclear".
+
+What these became: 33 and 36 stand as they are in the skill; 38 a line in step 3 of `benefits-full.md` (relying on what the tools in use bring themselves is always among the alternatives); 31 a line in the drafter's brief (no commands on the first screen without what each does for the reader); the sparseconverter remark a rule in step 9 (what a product hides stays hidden in its text); 34 an issue to try keeping the ledger in the tracker.
