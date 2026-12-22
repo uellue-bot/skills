@@ -105,11 +105,11 @@ Why a product exists, as its author and users said it: what was done before, wha
 _Avoid_: motivation, rationale, mission
 
 **What it spares**:
-One task walked with the product and with each way of doing without it, doing nothing included, counted by the load indicators: what a reader no longer has to know, decide or do (the `benefits` skill).
+One task walked with the product and with each way of doing without it, doing nothing included, counted by the load indicators: what a reader no longer has to know, decide or do (the `benefits` skill; the hallway test's load mode).
 _Avoid_: value proposition, unique selling point
 
 **Load indicator**:
-A countable event in a person's way through a task (a lookup outside the tool's own text, a decision without a default, a recovery from an error, something left behind, and others in `references/load-indicators.md`), each with its cause; the level (light, moderate, heavy) follows from the events by rule. A count, not a measurement of felt effort: two testers agree on the level and the costly moments, not on single counts.
+A countable event in a person's way through a task (a lookup outside the tool's own text, a decision without a default, a recovery from an error, something left behind, and others in `references/load-indicators.md`), each with its cause; the level (light, moderate, heavy) follows from the events by rule. A count, not a measurement of felt effort: two testers agree on the level and the costly moments, not on single counts. Counted by the `benefits` skill and the hallway test's load mode.
 _Avoid_: cognitive load score, NASA-TLX (a self-report by people), usability score
 
 **Product statement**:
@@ -203,7 +203,7 @@ A change to a skill that a later skill test or real use confirmed and that was n
 _Avoid_: fix (unqualified), finding
 
 **Behaviour mode**:
-The hallway test's mode in which the tester builds inputs, writes its expectation for each, runs the subject and compares; the other modes are by eye, diagnosis, hint-following and documents.
+The hallway test's mode in which the tester builds inputs, writes its expectation for each, runs the subject and compares; the other modes are by eye, diagnosis, hint-following and documents, and load, added to one of them.
 _Avoid_: behaviour test (unqualified)
 
 **Independent review**:

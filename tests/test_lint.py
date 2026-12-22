@@ -19,7 +19,8 @@ SKILLS = sorted(PLUGIN.glob("skills/*/SKILL.md"))
 DESCRIPTION_MAX_CHARS = 800
 BODY_MAX_WORDS = 2500
 # A skill whose body needs more, with the reason: the hallway test gained the load mode (what a task asks of a
-# person, counted), whose rules and brief are references; the two paragraphs left in the body say when to offer it.
+# person, counted), whose rules and brief are references; the body keeps a bullet on the mode, its lean, its cost
+# and one step of the record.
 BODY_BUDGETS = {"hallway-test": 2650}
 REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; larger ones are in REFERENCE_BUDGETS
 # The changelog grows with every release and only /kaizen:update reads it (principal 2026-11-19); split it per minor
@@ -42,7 +43,7 @@ REFERENCE_BUDGETS = {
     "benefits-briefs.md": 2800,
     "benefits-full.md": 3100,  # the reader's knowledge for a library, after the second case
     # New with the benefits skill's comparison: the counting rules, refined by what eight testers found undecided or
-    # counted differently; one skill reads them, benefits.
+    # counted differently; two skills read them, benefits and the hallway test's load mode.
     "load-indicators.md": 1450,
     # The demand section says why it is read first and asks for what happened, not only for reasons.
     "requirements-questions.md": 1200,
