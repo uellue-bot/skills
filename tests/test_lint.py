@@ -38,7 +38,7 @@ REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; larger 
 # (variants, walker, argument checker, first reader). Both budgets are each file's size, rounded up to the next 50,
 # plus 50, once what repeated the skill or a brief was cut.
 REFERENCE_BUDGETS = {
-    "changelog.md": 1650,  # one entry now names two skills' changes
+    "changelog.md": 1680,  # one entry now names three skills' changes
     "standing-instructions.md": 1125,
     "benefits-briefs.md": 2800,
     "benefits-full.md": 3100,  # the reader's knowledge for a library, after the second case
