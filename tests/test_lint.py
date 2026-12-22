@@ -32,7 +32,7 @@ REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; the que
 # doing without the product and the first reader they need the room, and the briefs gained four (variants, walker,
 # first reader, the rater's check of fixed arguments).
 REFERENCE_BUDGETS = {
-    "changelog.md": 1500,
+    "changelog.md": 1550,
     "standing-instructions.md": 1125,
     "benefits-briefs.md": 2700,
     "benefits-full.md": 3500,

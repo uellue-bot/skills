@@ -93,12 +93,24 @@ The short record of what was decided for a change: interface, decisions with who
 _Avoid_: change record, spec, design doc, ADR
 
 **Benefits argumentation**:
-A product or a change matched against its stakeholders' desires and fears, item by item, to find the arguments a text for people carries and to write it matter-of-fact and true (the `benefits` skill): on the person's yes, the full argumentation for a new or reworked README, documentation or pitch as a whole (inventory, product statement, blind statements, blind ratings, one draft, blind fact checks); otherwise a single pass, as for a pull request description, issue text, release notes or an edited section.
+A product or a change matched against its stakeholders' desires and fears, item by item, to find the arguments a text for people carries and to write it matter-of-fact and true (the `benefits` skill): on the person's yes, the full argumentation for a new or reworked README, documentation or pitch as a whole (inventory, the why, product statement, one round with the person, what it spares, arguments checked blind, one draft, blind fact checks, a first reader); otherwise a single pass, as for a pull request description, issue text, release notes or an edited section.
 _Avoid_: marketing text, sales pitch
 
 **Pressure point**:
-A benefit statement that independent raters found compelling, relevant and true for a stakeholder, which a text strikes so that the reader draws the conclusion.
+An argument a text strikes so that the reader draws the conclusion: a reason the person gave for the product, or a counted difference to doing without it, each checked against the code by two independent agents; with a ranking, also a benefit statement that independent raters found compelling, relevant and true.
 _Avoid_: selling point, key message
+
+**The why**:
+Why a product exists, as its author and users said it: what was done before, what was wrong with it, for whom the product is and what its point is for them, each line marked with whose words it is (`[answered]`, `[relayed]`, `[record]`, `[derived]`, `[assumed]`); derived from the record first and asked for in a short interview where it is thin (the `benefits` skill; in requirements, the demand section).
+_Avoid_: motivation, rationale, mission
+
+**What it spares**:
+One task walked with the product and with each way of doing without it, doing nothing included, counted by the load indicators: what a reader no longer has to know, decide or do (the `benefits` skill).
+_Avoid_: value proposition, unique selling point
+
+**Load indicator**:
+A countable event in a person's way through a task (a lookup outside the tool's own text, a decision without a default, a recovery from an error, something left behind, and others in `references/load-indicators.md`), each with its cause; the level (light, moderate, heavy) follows from the events by rule. A count, not a measurement of felt effort: two testers agree on the level and the costly moments, not on single counts.
+_Avoid_: cognitive load score, NASA-TLX (a self-report by people), usability score
 
 **Product statement**:
 One paragraph on what a product is as a whole, its variants (backends, modes, editions, platforms), which is the default and what it is not, each sentence with its source in the code, help, tests or history; written before any argument is selected, not rated, and what a text's first screen must agree with (the `benefits` skill).
