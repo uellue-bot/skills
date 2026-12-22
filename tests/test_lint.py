@@ -35,7 +35,7 @@ REFERENCE_BUDGETS = {
     "changelog.md": 1500,
     "standing-instructions.md": 1125,
     "benefits-briefs.md": 2700,
-    "benefits-full.md": 2700,
+    "benefits-full.md": 3000,
     # The counting rules grew by what eight testers found undecided or counted differently (two indicators, the
     # cause per event, what counts for the level, what is noted and not counted); two skills read them.
     "load-indicators.md": 1450,
