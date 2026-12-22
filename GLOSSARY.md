@@ -93,7 +93,7 @@ The short record of what was decided for a change: interface, decisions with who
 _Avoid_: change record, spec, design doc, ADR
 
 **Benefits argumentation**:
-A product or a change matched against its stakeholders' desires and fears, item by item, to find the arguments a text for people carries and to write it matter-of-fact and true (the `benefits` skill): on the person's yes, the full argumentation for a new or reworked README, documentation or pitch as a whole (inventory, the why, product statement, one round with the person, what it spares, arguments checked blind, one draft, blind fact checks, a first reader); otherwise a single pass, as for a pull request description, issue text, release notes or an edited section.
+Finding the arguments a text for people carries from why a product or a change exists, what it is and what it spares its user, and writing the text matter-of-fact and true (the `benefits` skill): on the person's yes, the full argumentation for a new or reworked README, documentation or pitch as a whole (inventory, the why, product statement, one round with the person, what it spares, arguments checked blind, one draft, blind fact checks, a first reader); otherwise a single pass, as for a pull request description, issue text, release notes or an edited section.
 _Avoid_: marketing text, sales pitch
 
 **Pressure point**:
@@ -115,6 +115,14 @@ _Avoid_: cognitive load score, NASA-TLX (a self-report by people), usability sco
 **Product statement**:
 One paragraph on what a product is as a whole, its variants (backends, modes, editions, platforms), which is the default and what it is not, each sentence with its source in the code, help, tests or history; written before any argument is selected, not rated, and what a text's first screen must agree with (the `benefits` skill).
 _Avoid_: elevator pitch, tagline, positioning
+
+**Reader who lives in the before**:
+The reader a benefits argumentation writes for and counts against: someone who does the task the old way or not at all, with only the knowledge the product's first steps cannot do without, unless the person said who it is (the `benefits` skill).
+_Avoid_: novice, target user
+
+**First reader**:
+A fresh sub-agent that reads a reworked text as the reader who lives in the before: the first screen first, answering what the product is, whether it is for them, what they would do without it and what next; then on to the end of the first steps, listing what it does not understand (the `benefits` skill).
+_Avoid_: test reader, proofreader
 
 **Scope** (of a claim):
 The part of a product a claim holds for: all of it, or the variants, platforms or configurations named; carried from the inventory to the fact check beside the claim's state.

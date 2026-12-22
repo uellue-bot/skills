@@ -18,9 +18,10 @@ SKILLS = sorted(PLUGIN.glob("skills/*/SKILL.md"))
 # Budgets: descriptions load into every session; bodies load on every run. Raise only with a reason in the commit.
 DESCRIPTION_MAX_CHARS = 800
 BODY_MAX_WORDS = 2500
-REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; the questionnaire (962) is the largest
+REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; larger ones are in REFERENCE_BUDGETS
 # The changelog grows with every release and only /kaizen:update reads it (principal 2026-11-19); split it per minor
-# version when it outgrows this.
+# version when it outgrows this. Raised from 1500 to 1600 for the entry on the benefits skill's why and what it spares
+# (0.6.1-dev.6).
 # The standing instructions are pasted into every project and grow with what the principal asks of agents. The
 # number is a tripwire, raised when the text needs the room, not a target to trim to. Principal, 2026-12-03:
 # "Word limit: keep organic size, "as big as it needs to be", no hard trimming" "...but of course also not overly
@@ -28,16 +29,17 @@ REFERENCE_MAX_WORDS = 1000  # a reference a skill names loads on demand; the que
 # (ledger 334; principal 2026-12-16: "260 yes"). The benefits briefs carry the inventory's order of sources,
 # scope and weight per area, which the skill points to instead of repeating (ledger 336).
 # The full argumentation's steps moved out of the benefits skill's body into a reference of their own, so that the
-# single pass, which every pull request description takes, does not load them; with the why, the comparison with
-# doing without the product and the first reader they need the room, and the briefs gained four (variants, walker,
-# first reader, the rater's check of fixed arguments).
+# single pass, which every pull request description takes, does not load them (about 350 words); the rest is new
+# procedure: the why, the comparison with doing without the product and the first reader; the briefs gained four
+# (variants, walker, argument checker, first reader). Both budgets are each file's size, rounded up to the next 50,
+# plus 50, once what repeated the skill or a brief was cut.
 REFERENCE_BUDGETS = {
-    "changelog.md": 1550,
+    "changelog.md": 1600,
     "standing-instructions.md": 1125,
-    "benefits-briefs.md": 2700,
-    "benefits-full.md": 3500,
-    # The counting rules grew by what eight testers found undecided or counted differently (two indicators, the
-    # cause per event, what counts for the level, what is noted and not counted); two skills read them.
+    "benefits-briefs.md": 2800,
+    "benefits-full.md": 3050,
+    # New with the benefits skill's comparison: the counting rules, refined by what eight testers found undecided or
+    # counted differently; one skill reads them, benefits.
     "load-indicators.md": 1450,
 }
 
