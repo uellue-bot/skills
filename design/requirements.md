@@ -249,7 +249,8 @@ Interviewed: the principal in the session of 2026-12-16 and 2026-12-17 that rewr
 - [answered] No commands without a reason on the first screen (2026-12-22, on a draft): "shows some commands with no reason why -- pretty unclear".
 - [answered] What a run leaves in the repository (2026-12-22): "everything that helps the agent update the README in the future and prevent duplicate work. However, we must make sure that secondary, intermediate material is not later interpreted as primary source, and we also don't want bloat and confusion."
 - [answered] Order of work (2026-12-22): "Let's first work on making it generate good results. Then we work on doing so cheaply."; READMEs first, "once we are happy with that we see if and how one can cover the others" (pitches, proposals, papers; uellue-bot/skills#55); ranking of benefit statements off by default "for now, we revisit in more detail later".
-- [open] Whether the load scale's levels match the principal's own sense of the ways compared; whether the principal's words are quoted in a public README or paraphrased; an eval case that is sensitive to the change.
+- [answered] Whether the principal's words are quoted in a public README (2026-12-22): "39 as you see fit, whatever you thinknworks best!"; the session's choice: the text states the reasons in its own voice and quotes nobody, unless the person asked to be quoted; the person's words stay in `why.md`.
+- [open] Whether the load scale's levels match the principal's own sense of the ways compared; an eval case that is sensitive to the change.
 Acceptance examples: E102 to E107 in `examples.md`.
 
 ## Release

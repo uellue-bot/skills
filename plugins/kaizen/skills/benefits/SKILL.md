@@ -5,7 +5,7 @@ description: Write text people read so that it says why they should care, matter
 
 # Benefits argumentation
 
-Text id `62f7dce6`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py benefits 62f7dce6` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
+Text id `ca220f11`: first run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/version.py benefits ca220f11` as it stands and pass on what it prints, if anything (it is silent when all is well; if it fails, carry on).
 
 A reader looks first for whether a text concerns them. This skill puts the reasons that matter to them where they look first, without selling. It fixes three things before it selects anything: what the product is as a whole (the **product statement**, from the code); why it exists (the **why**: what people did before it, what wore them down, whom it is for, in their own words where those are on record); and **what it spares** (what a reader would have to know, decide and do without it, counted). The arguments a text carries (the **pressure points**) come from these, and the text describes what the product does and what each mechanism is for, so that the reader draws the conclusion. Every claim carries its **scope** (the whole product, or the variants it holds for) and is traced to the code.
 
@@ -22,7 +22,7 @@ Say which form you take, in one line.
 
 **Who writes.** A README, documentation, a pull request description and release notes (not a commit message) are written by Fable (a Claude model) unless the person says otherwise, through one sub-agent when the session runs another model; an issue text by the session. Where the session cannot choose models, say so.
 
-**Blind**, in the full argumentation: the argument checkers and the fact checkers (and, with a ranking, the writers of benefit statements) are two sub-agents each, never the session (it knows the person's preferences). Each is told only that another agent does the same task independently, unseen, and names neither itself nor its model in its output. Each brief names the files its sub-agent may read; the session's own notes, answer keys and earlier runs stay outside them: its notes in its scratch folder, and `design/research/benefits-*/` of earlier runs unread unless a brief names a file. The record names each blind sub-agent's model.
+**Blind**, in the full argumentation: the argument checkers and the fact checkers (and, with a ranking, the writers of benefit statements) are two sub-agents each, never the session (it knows the person's preferences). Each is told only that another agent does the same task independently, unseen, and names neither itself nor its model in its output. Each brief names the files its sub-agent may read; the session's own notes, files holding what a blind run is to find, and earlier runs stay outside them: its notes in its scratch folder, and `design/research/benefits-*/` of earlier runs unread unless a brief names a file. The record names each blind sub-agent's model.
 
 **Models**, in the full argumentation, where the session can choose: Fable for the draft and its rework; each blind pair on two different models (two models see different things), neither of which needs to be Fable; Opus for every other sub-agent.
 

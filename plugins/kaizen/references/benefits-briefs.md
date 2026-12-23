@@ -1,6 +1,6 @@
 # Briefs for a benefits argumentation
 
-The briefs the `benefits` skill gives its sub-agents in the full argumentation (`${CLAUDE_PLUGIN_ROOT}/references/benefits-full.md`). Fill in the angle brackets; keep each filled brief next to its output. Every brief starts with the rules that hold for all sub-agents of the run, written once by the session: what may be read (only the files the brief names: never the session's own notes, answer keys or earlier runs under `design/research/benefits-*/`, unless the brief names a file), what may be run, that the sub-agent writes only the file its brief names and changes nothing else, and what the project's own rules add. Running a command's help runs the repository's code: say in the brief what may be run and where, and that nothing is installed without the person's word; where it cannot be run, the help is read from the code and the output says so. Two sub-agents doing the same step are each told: "Another agent does the same task independently; you will not see each other's work. Do not name yourself, your model or a number for your output in it."
+The briefs the `benefits` skill gives its sub-agents in the full argumentation (`${CLAUDE_PLUGIN_ROOT}/references/benefits-full.md`). Fill in the angle brackets. Every brief starts with the rules that hold for all sub-agents of the run, written once by the session: what may be read (only the files the brief names: never the session's own notes, files holding what a blind run is to find, or earlier runs under `design/research/benefits-*/`), what may be run, that the sub-agent writes only the file its brief names, and what the project's own rules add. Running a command's help runs the repository's code: say in the brief what may be run and where, and that nothing is installed without the person's word; where it cannot be run, the help is read from the code and the output says so. Two sub-agents doing the same step are each told: "Another agent does the same task independently; you will not see each other's work. Do not name yourself, your model or a number for your output in it."
 
 ## Inventory
 
@@ -26,14 +26,14 @@ Write <file>: per way, the steps with their sources and the two questions per st
 
 ## Argument checker
 
-Check the arguments in <file>, and as row 0 <the product statement>: for each of its claims, true or not true, with `file:line`. Read <the readers> and put yourself in each reader's place; open <the inventory> and the code to check each claim. For every row:
+Check the arguments in <file>, and the claims of <the product statement>, one line each (0a, 0b, …): true yes or no, with `file:line`; their other columns stay empty. Read <the readers> and put yourself in each reader's place; open <the inventory> and the code to check each claim. For every row:
 - true: yes, or doubt when the argument claims more than the code gives, also when it states for the whole product what holds for one variant or only by default (say why in a few words, with `file:line`);
 - recognised: would the named reader recognise the situation as theirs: yes, unclear, no;
 - duplicate-of: the earlier id that makes essentially the same argument for the same reader.
 
 Do not rate how compelling a row is: the rows are what a person said mattered or what was counted. For rows marked "ranked" only (where the session added a ranking), also rate, as the named reader would feel reading it: compelling 0 to 3 (0 shrug, 1 nice, 2 a real reason, 3 a reason to try it today) and relevance 0 to 3 (how often and how much the situation matters in that reader's work). You pay no cost for effort, tedium or worry, and a reader does: where an argument is about effort saved, rate what the reader is spared, not how hard the task would be for you.
 
-Write <file> as a table: id, true, recognised, duplicate-of, compelling, relevance, note (at most 12 words). Every id once. Final message: the rows you doubt and the claims of row 0 not true, each with its source.
+Write <file> as a table: id, true, recognised, duplicate-of, compelling, relevance, note (at most 12 words). Every id once. Final message: the rows you doubt and the claims not true, each with its source.
 
 ## Writer of statements (only with a ranking)
 
@@ -55,7 +55,7 @@ It does what the frame lists: <the list>. Facts, commands and links come from th
 
 ## Rework of the draft
 
-Turn <the draft> into <text>. The person's remarks: <quotes, or "none">; the findings: <the session's check and the fact checks; later, the first reader's>. Keep the length: a correction replaces or shortens wording where it can; the result is no longer than <the draft's word count> plus about a tenth, and what does not fit moves to <the document the outline names for detail> or to the hand-over's open points. Where a finding asks for a scope on the first screen, say "by default" and let the body carry the rest. Keep its pressure points and examples; change what the remarks and findings ask. The tone: <the tone section, pasted>. Check commands, paths and links against <the code>; nothing only specified reads as available; sketches stay marked. Reread the first screen against <the product statement> and <the why>, then the whole as <the reader who lives in the before>. Write <file>. Final message: word count, what you corrected or moved, what you could not check.
+Turn <the draft> into <text>. The person's remarks: <quotes, or "none">; the findings: <the session's check and the fact checks; later, the first reader's>. Keep the length: a correction replaces or shortens wording where it can; the result is no longer than <the step 10 draft's word count> plus about a tenth, and what does not fit moves to <the document the outline names for detail>, or where it names none, to the hand-over's open points. Where a finding asks for a scope on the first screen, say "by default" and let the body carry the rest. Keep its pressure points and examples; change what the remarks and findings ask. The tone: <the tone section, pasted>. Check commands, paths and links against <the code>; nothing only specified reads as available; sketches stay marked. Reread the first screen against <the product statement> and <the why>, then the whole as <the reader who lives in the before>. Write <file>. Final message: word count, what you corrected or moved, what you could not check.
 
 ## Fact checker
 

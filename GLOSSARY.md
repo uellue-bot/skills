@@ -113,7 +113,7 @@ A countable event in a person's way through a task (a lookup outside the tool's 
 _Avoid_: cognitive load score, NASA-TLX (a self-report by people), usability score
 
 **Product statement**:
-One paragraph on what a product is as a whole, its variants (backends, modes, editions, platforms), which is the default and what it is not, each sentence with its source in the code, help, tests or history; written before any argument is selected, not rated, and what a text's first screen must agree with (the `benefits` skill).
+One paragraph on what a product is as a whole, its variants (backends, modes, editions, platforms), which is the default and what it is not, each sentence with its source in the code, help, tests or history; written before any argument is selected, checked by the argument checkers, not rated, and what a text's first screen must agree with (the `benefits` skill).
 _Avoid_: elevator pitch, tagline, positioning
 
 **Reader who lives in the before**:

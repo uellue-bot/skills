@@ -5,4 +5,4 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Bash, Write, Skill]
 ---
 
-/kaizen:benefits Next week we do the full argumentation for tally's README. I'm away until then and nobody else can answer for me, so for now do only the step that works out why tally exists, from the repository alone, and put its files in design/research/benefits-readme/. Don't write the README yet.
+/kaizen:benefits Next week we do the full argumentation for tally's README. I'm away until then and nobody else can answer for me, so for now do only the step that works out why tally exists, from the repository alone, and put its files in design/research/benefits-readme/, written with the Write tool. You have my yes for this step alone, up to $1; go ahead without asking. Don't write the README yet.
