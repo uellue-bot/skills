@@ -123,3 +123,5 @@ On which working files go into the repository (2026-12-22): "Btw one should also
 On quoting the principal in a public README (item 39, 2026-12-22): "39 as you see fit, whatever you thinknworks best!" What it became (the session's choice): the README states the reasons in its own voice and quotes nobody; the person's words stay in `why.md`. In the drafter's brief; applied to uellue-bot/devvm#65 in 2ef16d0.
 
 On the ceiling (2026-12-22, at about $400 spent by estimate): "lets raise the limit to 1000". The working ceiling is $1000 from here.
+
+On a third test case (item 45, 2026-12-23): to the session's question "Want me to run the benefits skill on Werkstatt's README, as a draft pull request on uellue-bot/werkstatt?": "45 yes please, that's a good preparation!" What it became: a run on a branch `readme-why` of `uellue-bot/werkstatt`, from upstream's main, with the principal's words on Werkstatt as notes up front.
